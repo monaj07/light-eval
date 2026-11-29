@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="912" height="642" viewBox="0 0 912 642" role="img" aria-label="Where each model succeeds">
-<rect width="912" height="642" rx="8" fill="#fcfcfb"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="912" height="686" viewBox="0 0 912 686" role="img" aria-label="Where each model succeeds">
+<rect width="912" height="686" rx="8" fill="#fcfcfb"/>
 <text x="24.0" y="36.0" font-size="19" font-weight="700" text-anchor="start" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Where each model succeeds</text>
 <text x="24.0" y="60.0" font-size="13.5" font-weight="normal" text-anchor="start" fill="#52514e" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Share of each track's cases passed. Darker cells are better.</text>
 <circle cx="670.8" cy="32.0" r="7" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
@@ -175,66 +175,86 @@
 <text x="780.0" y="447.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">5%</text>
 <rect x="816" y="422" width="64" height="40" rx="5" fill="#6da7ec"/>
 <text x="848.0" y="447.5" font-size="14.5" font-weight="700" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">34%</text>
-<circle cx="31.0" cy="486.0" r="7" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
-<text x="44.0" y="491.0" font-size="14" font-weight="600" text-anchor="start" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">lfm3-omni:2b</text>
-<rect x="272" y="466" width="64" height="40" rx="5" fill="#b7d3f6"/>
-<text x="304.0" y="491.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">5%</text>
+<circle cx="31.0" cy="486.0" r="7" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<text x="44.0" y="491.0" font-size="14" font-weight="600" text-anchor="start" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">qwen3.5:2b (Q8_0)</text>
+<rect x="272" y="466" width="64" height="40" rx="5" fill="#5598e7"/>
+<text x="304.0" y="491.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">45%</text>
 <rect x="340" y="466" width="64" height="40" rx="5" fill="#6da7ec"/>
 <text x="372.0" y="491.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">30%</text>
-<rect x="408" y="466" width="64" height="40" rx="5" fill="#256abf"/>
-<text x="440.0" y="491.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, sans-serif">70%</text>
-<rect x="476" y="466" width="64" height="40" rx="5" fill="#9ec5f4"/>
-<text x="508.0" y="491.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">20%</text>
-<rect x="544" y="466" width="64" height="40" rx="5" fill="#6da7ec"/>
-<text x="576.0" y="491.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">30%</text>
-<rect x="612" y="466" width="64" height="40" rx="5" fill="#6da7ec"/>
-<text x="644.0" y="491.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">35%</text>
-<rect x="680" y="466" width="64" height="40" rx="5" fill="#3987e5"/>
-<text x="712.0" y="491.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, sans-serif">50%</text>
-<rect x="748" y="466" width="64" height="40" rx="5" fill="#9ec5f4"/>
-<text x="780.0" y="491.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">20%</text>
+<rect x="408" y="466" width="64" height="40" rx="5" fill="#184f95"/>
+<text x="440.0" y="491.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, sans-serif">80%</text>
+<rect x="476" y="466" width="64" height="40" rx="5" fill="#3987e5"/>
+<text x="508.0" y="491.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, sans-serif">50%</text>
+<rect x="544" y="466" width="64" height="40" rx="5" fill="#86b6ef"/>
+<text x="576.0" y="491.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">25%</text>
+<rect x="612" y="466" width="64" height="40" rx="5" fill="#86b6ef"/>
+<text x="644.0" y="491.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">25%</text>
+<rect x="680" y="466" width="64" height="40" rx="5" fill="#9ec5f4"/>
+<text x="712.0" y="491.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">20%</text>
+<rect x="748" y="466" width="64" height="40" rx="5" fill="#cde2fb"/>
+<text x="780.0" y="491.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">0%</text>
 <rect x="816" y="466" width="64" height="40" rx="5" fill="#6da7ec"/>
-<text x="848.0" y="491.5" font-size="14.5" font-weight="700" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">33%</text>
+<text x="848.0" y="491.5" font-size="14.5" font-weight="700" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">34%</text>
 <circle cx="31.0" cy="530.0" r="7" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
-<text x="44.0" y="535.0" font-size="14" font-weight="600" text-anchor="start" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">lfm3</text>
+<text x="44.0" y="535.0" font-size="14" font-weight="600" text-anchor="start" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">lfm3-omni:2b</text>
 <rect x="272" y="510" width="64" height="40" rx="5" fill="#b7d3f6"/>
 <text x="304.0" y="535.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">5%</text>
-<rect x="340" y="510" width="64" height="40" rx="5" fill="#5598e7"/>
-<text x="372.0" y="535.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">40%</text>
-<rect x="408" y="510" width="64" height="40" rx="5" fill="#3987e5"/>
-<text x="440.0" y="535.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, sans-serif">50%</text>
-<rect x="476" y="510" width="64" height="40" rx="5" fill="none" stroke="#52514e" stroke-opacity="0.6" stroke-dasharray="4 3"/>
-<text x="508.0" y="535.0" font-size="13" font-weight="normal" text-anchor="middle" fill="#52514e" font-family="system-ui, -apple-system, Segoe UI, sans-serif">n/a</text>
+<rect x="340" y="510" width="64" height="40" rx="5" fill="#6da7ec"/>
+<text x="372.0" y="535.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">30%</text>
+<rect x="408" y="510" width="64" height="40" rx="5" fill="#256abf"/>
+<text x="440.0" y="535.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, sans-serif">70%</text>
+<rect x="476" y="510" width="64" height="40" rx="5" fill="#9ec5f4"/>
+<text x="508.0" y="535.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">20%</text>
 <rect x="544" y="510" width="64" height="40" rx="5" fill="#6da7ec"/>
-<text x="576.0" y="535.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">35%</text>
-<rect x="612" y="510" width="64" height="40" rx="5" fill="#86b6ef"/>
-<text x="644.0" y="535.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">25%</text>
+<text x="576.0" y="535.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">30%</text>
+<rect x="612" y="510" width="64" height="40" rx="5" fill="#6da7ec"/>
+<text x="644.0" y="535.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">35%</text>
 <rect x="680" y="510" width="64" height="40" rx="5" fill="#3987e5"/>
 <text x="712.0" y="535.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, sans-serif">50%</text>
 <rect x="748" y="510" width="64" height="40" rx="5" fill="#9ec5f4"/>
 <text x="780.0" y="535.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">20%</text>
 <rect x="816" y="510" width="64" height="40" rx="5" fill="#6da7ec"/>
-<text x="848.0" y="535.5" font-size="14.5" font-weight="700" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">32%</text>
+<text x="848.0" y="535.5" font-size="14.5" font-weight="700" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">33%</text>
 <circle cx="31.0" cy="574.0" r="7" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
-<text x="44.0" y="579.0" font-size="14" font-weight="600" text-anchor="start" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">LFM2.5-1.2B-Instruct-GGUF</text>
+<text x="44.0" y="579.0" font-size="14" font-weight="600" text-anchor="start" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">lfm3</text>
 <rect x="272" y="554" width="64" height="40" rx="5" fill="#b7d3f6"/>
 <text x="304.0" y="579.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">5%</text>
-<rect x="340" y="554" width="64" height="40" rx="5" fill="#9ec5f4"/>
-<text x="372.0" y="579.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">20%</text>
-<rect x="408" y="554" width="64" height="40" rx="5" fill="#9ec5f4"/>
-<text x="440.0" y="579.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">15%</text>
+<rect x="340" y="554" width="64" height="40" rx="5" fill="#5598e7"/>
+<text x="372.0" y="579.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">40%</text>
+<rect x="408" y="554" width="64" height="40" rx="5" fill="#3987e5"/>
+<text x="440.0" y="579.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, sans-serif">50%</text>
 <rect x="476" y="554" width="64" height="40" rx="5" fill="none" stroke="#52514e" stroke-opacity="0.6" stroke-dasharray="4 3"/>
 <text x="508.0" y="579.0" font-size="13" font-weight="normal" text-anchor="middle" fill="#52514e" font-family="system-ui, -apple-system, Segoe UI, sans-serif">n/a</text>
-<rect x="544" y="554" width="64" height="40" rx="5" fill="#86b6ef"/>
-<text x="576.0" y="579.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">25%</text>
-<rect x="612" y="554" width="64" height="40" rx="5" fill="#b7d3f6"/>
-<text x="644.0" y="579.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">10%</text>
-<rect x="680" y="554" width="64" height="40" rx="5" fill="#6da7ec"/>
-<text x="712.0" y="579.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">35%</text>
-<rect x="748" y="554" width="64" height="40" rx="5" fill="#b7d3f6"/>
-<text x="780.0" y="579.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">10%</text>
-<rect x="816" y="554" width="64" height="40" rx="5" fill="#9ec5f4"/>
-<text x="848.0" y="579.5" font-size="14.5" font-weight="700" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">17%</text>
-<line x1="814.0" y1="108.0" x2="814.0" y2="596.0" stroke="#52514e" stroke-width="1.5"/>
-<text x="24.0" y="626.0" font-size="12" font-weight="normal" text-anchor="start" fill="#52514e" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Each track has 20 cases. n/a: the model can't attempt that track (for example, no vision). The last column covers the tracks each model supports.</text>
+<rect x="544" y="554" width="64" height="40" rx="5" fill="#6da7ec"/>
+<text x="576.0" y="579.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">35%</text>
+<rect x="612" y="554" width="64" height="40" rx="5" fill="#86b6ef"/>
+<text x="644.0" y="579.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">25%</text>
+<rect x="680" y="554" width="64" height="40" rx="5" fill="#3987e5"/>
+<text x="712.0" y="579.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, sans-serif">50%</text>
+<rect x="748" y="554" width="64" height="40" rx="5" fill="#9ec5f4"/>
+<text x="780.0" y="579.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">20%</text>
+<rect x="816" y="554" width="64" height="40" rx="5" fill="#6da7ec"/>
+<text x="848.0" y="579.5" font-size="14.5" font-weight="700" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">32%</text>
+<circle cx="31.0" cy="618.0" r="7" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<text x="44.0" y="623.0" font-size="14" font-weight="600" text-anchor="start" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">LFM2.5-1.2B-Instruct-GGUF</text>
+<rect x="272" y="598" width="64" height="40" rx="5" fill="#b7d3f6"/>
+<text x="304.0" y="623.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">5%</text>
+<rect x="340" y="598" width="64" height="40" rx="5" fill="#9ec5f4"/>
+<text x="372.0" y="623.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">20%</text>
+<rect x="408" y="598" width="64" height="40" rx="5" fill="#9ec5f4"/>
+<text x="440.0" y="623.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">15%</text>
+<rect x="476" y="598" width="64" height="40" rx="5" fill="none" stroke="#52514e" stroke-opacity="0.6" stroke-dasharray="4 3"/>
+<text x="508.0" y="623.0" font-size="13" font-weight="normal" text-anchor="middle" fill="#52514e" font-family="system-ui, -apple-system, Segoe UI, sans-serif">n/a</text>
+<rect x="544" y="598" width="64" height="40" rx="5" fill="#86b6ef"/>
+<text x="576.0" y="623.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">25%</text>
+<rect x="612" y="598" width="64" height="40" rx="5" fill="#b7d3f6"/>
+<text x="644.0" y="623.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">10%</text>
+<rect x="680" y="598" width="64" height="40" rx="5" fill="#6da7ec"/>
+<text x="712.0" y="623.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">35%</text>
+<rect x="748" y="598" width="64" height="40" rx="5" fill="#b7d3f6"/>
+<text x="780.0" y="623.5" font-size="14.5" font-weight="600" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">10%</text>
+<rect x="816" y="598" width="64" height="40" rx="5" fill="#9ec5f4"/>
+<text x="848.0" y="623.5" font-size="14.5" font-weight="700" text-anchor="middle" fill="#0b0b0b" font-family="system-ui, -apple-system, Segoe UI, sans-serif">17%</text>
+<line x1="814.0" y1="108.0" x2="814.0" y2="640.0" stroke="#52514e" stroke-width="1.5"/>
+<text x="24.0" y="670.0" font-size="12" font-weight="normal" text-anchor="start" fill="#52514e" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Each track has 20 cases. n/a: the model can't attempt that track (for example, no vision). The last column covers the tracks each model supports.</text>
 </svg>

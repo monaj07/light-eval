@@ -19,6 +19,8 @@ let scatterX = "median_s";
 
 /* ---------- formatting ---------- */
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// The quantization note from site.json; its `names` become code.
+const quantNote = () => D.quant_note ? esc(D.quant_note).replace(/`([^`]+)`/g, "<code>$1</code>") : "";
 const pct = (v, digits = 0) => (v == null ? "—" : `${v.toFixed(digits)}%`);
 const dur = (s) => (s == null ? "—" : s < 60 ? `${s.toFixed(1)} s` : `${(s / 60).toFixed(1)} min`);
 const gb = (v) => (v == null ? "—" : `${v.toFixed(1)} GB`);
@@ -566,7 +568,7 @@ function pageOverview() {
     <section class="section"><div class="section-head"><h2>Picks</h2><p>Chosen from the data by the rule under each card, among official results that fit in memory.</p></div>
       <div class="grid grid-3">${pick("Most accurate", top, "Highest accuracy.")}${pick("Fastest accurate", fast80, "Shortest time per case with at least 80% accuracy.")}${pick("Quick answers", quick, "Highest accuracy at 15 seconds per case or less.")}</div></section>
     <section class="section"><div class="section-head"><h2>Accuracy and speed</h2><p>Every result on one chart. Thinking on is more accurate but slower.</p></div>${scatterBlock(list, "ov-scatter")}</section>
-    <section class="section"><div class="section-head"><h2>Top results</h2><a href="#/leaderboard">Full leaderboard →</a></div>${leaderboardTable(items, { limit: 6, sortable: false })}</section>`;
+    <section class="section"><div class="section-head"><h2>Top results</h2><a href="#/leaderboard">Full leaderboard →</a></div>${leaderboardTable(items, { limit: 6, sortable: false })}<p class="note">${quantNote()}</p></section>`;
   mountScatter(list, "ov-scatter");
 }
 
@@ -590,7 +592,7 @@ function pageLeaderboard() {
       <input class="search" id="q" type="search" placeholder="Search models" value="${esc(F.q)}" aria-label="Search models">
     </div>
     <div id="lb">${items.length ? leaderboardTable(items) : `<p class="empty">No results match these filters.</p>`}</div>
-    <p class="note">Track cells show the share of that track's ${perTrack()} cases passed; hover for the counts in each tier. ${intervals ? "The bar marks the 95% interval: how far the accuracy could move by chance with this many cases." : "The bar marks the range across passes where it isn't a single value."} ${!otherThreads ? "" : F.threads === "main" ? "The 4-thread view includes gemma4:e4b at 2 threads, the only thread count it was run at." : "2-thread runs: thinking on is a single pass."}</p>
+    <p class="note">Track cells show the share of that track's ${perTrack()} cases passed; hover for the counts in each tier. ${intervals ? "The bar marks the 95% interval: how far the accuracy could move by chance with this many cases." : "The bar marks the range across passes where it isn't a single value."} ${!otherThreads ? "" : F.threads === "main" ? "The 4-thread view includes gemma4:e4b at 2 threads, the only thread count it was run at." : "2-thread runs: thinking on is a single pass."} ${quantNote()}</p>
     ${items.some((x) => compared(x.e)) ? `<section class="section"><div class="section-head"><h2>Which gaps are real</h2></div>
       <div class="card pad">${pairedSummary(items.map((x) => x.e)) ? `<p style="margin-top:0">${pairedSummary(items.map((x) => x.e))}</p>` : ""}
       <p class="note">Every model answers the same cases, so two results are compared only on the cases where one passed and the other didn't. A gap counts as significant when chance alone would produce one that lopsided less than 5% of the time (exact McNemar test), after a Holm correction for testing every pair in a thinking mode at once. The tests cover all the results in this view; filters only change which are listed. <a href="#/about">How this works →</a></p>
@@ -625,7 +627,7 @@ function pageTracks(track) {
       ${D.tiers.map((t) => `<td class="heat-td"><div class="heat" style="${heat(e[`${t}_accuracy`])}">${Math.round(e[`${t}_accuracy`])}</div></td>`).join("")}
       <td class="heat-td"><div class="heat" style="${heat(e.accuracy)}">${Math.round(e.accuracy)}</div></td></tr>`).join("");
     body = `<div class="card table-wrap"><table class="lb pinned"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
-      <p class="note">Share of cases passed, in percent; stronger colour is better. Control cases are the easy baseline in each track, ${hasTier("hard") ? "challenges are harder, and hard cases are meant to stretch the best models" : "challenges the hard ones"}. n/a: the model can't attempt that track.</p>`;
+      <p class="note">Share of cases passed, in percent; stronger colour is better. Control cases are the easy baseline in each track, ${hasTier("hard") ? "challenges are harder, and hard cases are meant to stretch the best models" : "challenges the hard ones"}. n/a: the model can't attempt that track. ${quantNote()}</p>`;
   } else {
     const t = D.tracks.find((x) => x.id === track);
     const able = list.filter((e) => e.tracks[track] != null).sort((a, b) => b.tracks[track] - a.tracks[track] || a.median_s - b.median_s);
@@ -661,7 +663,7 @@ function bindTabs() {
 function pageThinking() {
   const list = primary();
   const byModel = {};
-  for (const e of list) (byModel[e.model] ||= { name: e.name, model: e.model })[e.thinking] = e;
+  for (const e of list) (byModel[`${e.model}|${e.quantization}`] ||= { name: e.name, model: e.model })[e.thinking] = e;
   const rows = Object.values(byModel).sort((a, b) => Math.max(b.on?.accuracy ?? 0, b.off?.accuracy ?? 0) - Math.max(a.on?.accuracy ?? 0, a.off?.accuracy ?? 0));
   const both = rows.filter((r) => r.off && r.on);
   const times = list.map((e) => e.median_s);
@@ -859,7 +861,7 @@ async function pageModel(slug) {
       ${e.repeat ? `<div><small>Repeats that changed</small><b>${e.repeat.changed} of ${e.repeat.cases}</b></div>` : ""}</div>
     ${e.flag || e.threads_note ? `<div style="margin-top:8px">${tags(e)}</div>` : ""}</div>`).join("");
   app.innerHTML = `<div class="model-head">${logo(e0.model, "lg")}<div><h1>${esc(e0.name)}</h1>
-      <div class="note" style="margin:0">${esc(fam.maker)}${fam.family ? ` · ${esc(fam.family)} family` : ""} · <code>ollama pull ${esc(e0.model)}</code> · digest <code>${esc(e0.digest)}</code></div>
+      <div class="note" style="margin:0">${esc(fam.maker)}${fam.family ? ` · ${esc(fam.family)} family` : ""} · <code>ollama pull ${esc(e0.model)}</code>${e0.quantization ? ` · ${esc(e0.quantization)}` : ""} · digest <code>${esc(e0.digest)}</code></div>
       <div style="margin-top:4px">${e0.capabilities.map((c) => `<span class="tag">${esc(c)}</span>`).join("")}</div></div></div>
     <section class="section grid grid-2">${cards}</section>
     <section class="section"><div class="section-head"><h2>Accuracy per track</h2><a href="#/compare/${esc(list[0].id)}">Compare with another model →</a></div><div class="card pad"><div class="chart" id="m-tracks"></div></div></section>

@@ -449,7 +449,7 @@ def lead_sentence(mode, names, size, beats_all, prefix=True):
 
 def paired_note(group, name=None):
     """What the paired tests separate, per thinking mode, for the README."""
-    name = name or (lambda entry: f"`{display_name(entry['model'])}`")
+    name = name or code_name
     sentences = []
     for mode in ("off", "on"):
         ranked = sorted((entry for entry in group if entry["thinking"] == mode and comparable(entry)),
@@ -508,6 +508,7 @@ def entries(suite=None):
                       file=sys.stderr)
                 continue
             capabilities = manifest["models"].get(model, {}).get("capabilities")
+            quantization = (manifest["models"].get(model, {}).get("details") or {}).get("quantization_level")
             envs = [block["environment"] for block in blocks if block["model"] == model]
             covered = coverage(mine, rounds, capabilities, tracks)
             first = {(row["case"], row["round"]): row["status"] for row in mine}
@@ -518,7 +519,7 @@ def entries(suite=None):
                          for row in mine) / rounds
             found.append({
                 "run": directory.name, "suite": suite, "all_tracks": tracks, "device": device(manifest),
-                "model": model,
+                "model": model, "quantization": quantization,
                 "thinking": manifest["options"]["thinking"],
                 # Official runs record the hardware setup (--setup); everything else is exploratory.
                 "setup": (manifest["options"].get("setup") or "").strip(),
@@ -596,18 +597,67 @@ def primary_group(device_entries):
     return group, others
 
 
-def display_name(model):
-    """The name used everywhere in the README; full Ollama names are listed under the full results.
+# The quantization most models use; names show it only when a model uses another (quant_note).
+DEFAULT_QUANTIZATION = "Q4_K_M"
 
-    hf.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF:Q4_K_M -> LFM2.5-1.2B-Instruct-GGUF:Q4_K_M, lfm3:latest -> lfm3."""
+
+def quant_note(entries):
+    """The README's note on quantization, naming each model that uses another one."""
+    others = sorted({(display_name(entry["model"]), quantization(entry)) for entry in entries
+                     if quantization(entry) in notes_of(entry)})
+    note = f"All models are quantized to {DEFAULT_QUANTIZATION} unless their name shows another in brackets"
+    if others:
+        note += ": " + join([f"`{name}` ({quant})" for name, quant in others])
+    return note + "."
+
+
+def quantization(entry):
+    """The entry's quantization when it isn't the default, else None."""
+    quant = entry.get("quantization")
+    return quant if quant and quant.upper() != DEFAULT_QUANTIZATION else None
+
+
+def display_name(model):
+    """A model's name as Ollama pulls it, shortened: the name used everywhere in the README and on the site.
+
+    hf.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF:Q4_K_M -> LFM2.5-1.2B-Instruct-GGUF, lfm3:latest -> lfm3.
+    A quantization other than the default isn't part of it: entry_name adds that in brackets."""
     name = model.split("/")[-1] if model.startswith("hf.co/") else model
-    return name[:-len(":latest")] if name.endswith(":latest") else name
+    name = name[:-len(":latest")] if name.endswith(":latest") else name
+    # A Hugging Face tag names its quantization; drop the default (the full name is in a note). An Ollama
+    # tag keeps it, since without it the tag would pull :latest, which can be another build.
+    if model.startswith("hf.co/") and name.upper().endswith(":" + DEFAULT_QUANTIZATION):
+        name = name[:-len(DEFAULT_QUANTIZATION) - 1]
+    return name
+
+
+def notes_of(entry, threads=False):
+    """What follows a name in brackets: a quantization other than the default that the name doesn't already
+    show (as in X-GGUF:Q8_0 or gemma4:e2b-it-q8_0), and the thread note if asked for."""
+    quant = quantization(entry)
+    name = display_name(entry["model"]).upper()
+    if quant and any(name.endswith(sep + quant.upper()) for sep in ":-_"):
+        quant = None
+    return [note for note in (quant, threads and entry.get("threads_note")) if note]
+
+
+def entry_name(entry, threads=False):
+    """An entry's display name, with a quantization other than the default in brackets: qwen3.5:2b (Q8_0).
+
+    The brackets keep the name itself a tag Ollama can pull."""
+    notes = notes_of(entry, threads)
+    return display_name(entry["model"]) + (f" ({', '.join(notes)})" if notes else "")
+
+
+def code_name(entry, threads=False):
+    """entry_name for Markdown: the name as code, the brackets outside it: `qwen3.5:2b` (Q8_0)."""
+    notes = notes_of(entry, threads)
+    return f"`{display_name(entry['model'])}`" + (f" ({', '.join(notes)})" if notes else "")
 
 
 def row_name(entry):
     """Display name, plus the thread note for a result from a different thread count than the rest."""
-    note = entry.get("threads_note")
-    return display_name(entry["model"]) + (f" ({note})" if note else "")
+    return entry_name(entry, threads=True)
 
 
 # Tracks that need a model capability; the runner records "unsupported" for these without one.
@@ -801,7 +851,7 @@ def table(group, totals):
             if temperature["throttled_cases"]:
                 peak += f" ⚠️ {temperature['throttled_cases']} throttled"
         lines.append("| " + " | ".join([
-            f"`{display_name(entry['model'])}`" + (f" ({entry['threads_note']})" if entry.get("threads_note") else "")
+            code_name(entry, threads=True)
             + ("" if entry["setup"] else " †"),
             (f"**{charts.whole(entry['accuracy'])}%**" if len(entry["supported_tracks"]) == len(tracks)
              else coverage_label(entry).split("(")[-1].rstrip(")")), f"{charts.whole(entry['text_accuracy'])}%",
@@ -833,7 +883,7 @@ def speed_table(group):
     for entry in sorted(group, key=lambda item: item["median_s"]):
         load = f"{entry['first_load_s']:.0f} s" if entry["first_load_s"] is not None else "—"
         change = f"{entry['sustained_change'] * 100:+.1f}%" if entry["sustained_change"] is not None else "—"
-        lines.append(f"| `{row_name(entry)}` | {load} | {rate(entry.get('prefill_tok_s'))} | "
+        lines.append(f"| {code_name(entry, threads=True)} | {load} | {rate(entry.get('prefill_tok_s'))} | "
                      f"{rate(entry.get('case_decode_tok_s'))} | {rate(entry['sustained_tok_s'])} | {change} |")
     return "\n".join(lines)
 
@@ -869,7 +919,7 @@ def threads_tables(pairs):
     outcome = ["| Model | Thinking | Accuracy | Timed out | Peak CPU |", "|---|---|---:|---:|---:|"]
     tokens = lambda v: f"{v:.1f}"
     for a, b in rows:
-        name = f"| `{display_name(a['model'])}` | {a['thinking']}"
+        name = f"| {code_name(a)} | {a['thinking']}"
         speed.append(" | ".join([name,
             change(a["median_s"], b["median_s"], lambda v: duration(v).replace(" min", "").replace(" s", ""),
                    " min" if b["median_s"] >= 60 else " s", higher_is_better=False)
@@ -889,7 +939,7 @@ def time_table(group):
     lines = ["| Model | Median time per case | Reading the prompt | Writing the answer | Share spent reading | "
              "Answer length (median) |", "|---|---:|---:|---:|---:|---:|"]
     for entry in sorted(group, key=lambda item: item["median_s"]):
-        lines.append(f"| `{row_name(entry)}` | {duration(entry['median_s'])} | {duration(entry['read_s'])} | "
+        lines.append(f"| {code_name(entry, threads=True)} | {duration(entry['median_s'])} | {duration(entry['read_s'])} | "
                      f"{duration(entry['write_s'])} | {entry['read_share']:.0%} | {entry['answer_tokens']:.0f} tokens |")
     return "\n".join(lines)
 
@@ -1056,7 +1106,7 @@ def svg_chart(points, theme, title):
     better_box = (better[0] - 70, better[1] - 14, better[0], better[1] + 4)
     specs = []
     for point, px, py, r in bubbles:
-        label = f'{display_name(point["model"])} · {charts.whole(accuracy(point))}%'
+        label = f'{entry_name(point)} · {charts.whole(accuracy(point))}%'
         # As on the site, a second line says "thinking" for thinking on; flags and a different thread
         # count join it, so the label stays narrow.
         notes = (["thinking"] if point["thinking"] == "on" else []) + (["hung the Pi"] if point["flag"] else []) \
@@ -1195,7 +1245,7 @@ def glance_table(entries, total, intervals=False):
             per_pass = " per pass" if entry["rounds"] > 1 else ""
             notes.append(f"{count} case{'' if count == '1' else 's'}{per_pass} hit the {limit_label(entry)} limit")
         note = "; ".join(notes)
-        lines.append(f"| `{display_name(entry['model'])}`{' (' + entry['threads_note'] + ')' if entry.get('threads_note') else ''} | {entry['thinking']} | **{charts.whole(entry['accuracy'])}%** | "
+        lines.append(f"| {code_name(entry, threads=True)} | {entry['thinking']} | **{charts.whole(entry['accuracy'])}%** | "
                      + (f"{interval_label(entry)} | " if intervals else "")
                      + f"{coverage_label(entry)} | {duration(entry['median_s'])} | {short_memory(entry)} | {note} |")
     return "\n".join(lines)
@@ -1204,9 +1254,10 @@ def glance_table(entries, total, intervals=False):
 def dumbbell_rows(entries, total):
     by_model = defaultdict(dict)
     for entry in entries:
-        by_model[entry["model"]][entry["thinking"]] = entry
+        # Keyed by quantization too: a tag re-pulled as another build is a separate row.
+        by_model[(entry["model"], entry.get("quantization"))][entry["thinking"]] = entry
     rows = []
-    for model, modes in by_model.items():
+    for (model, _), modes in by_model.items():
         flag = next((entry["flag"] for entry in modes.values() if entry["flag"]), None)
         # Short badges under the model name; a missing orange dot already shows "not run".
         any_entry = next(iter(modes.values()))
@@ -1220,7 +1271,7 @@ def dumbbell_rows(entries, total):
                           else pending if "thinking" in any_entry["capabilities"] else "no thinking mode")
         badges += [f"no {TRACK_NAMES[t].lower()}" for t in any_entry["all_tracks"]
                    if t not in any_entry["supported_tracks"]]
-        rows.append({"model": display_name(model), "badges": badges,
+        rows.append({"model": entry_name(any_entry), "badges": badges,
                      **{mode: ({"accuracy": modes[mode]["accuracy"], "median_s": modes[mode]["median_s"]}
                                if mode in modes else None) for mode in ("off", "on")}})
     return sorted(rows, key=lambda row: -max(row[mode]["accuracy"] for mode in ("off", "on") if row[mode]))
@@ -1319,7 +1370,7 @@ def build():
                           "separates results better than overlapping intervals do. "
                           + (paired_note(official) + " " if paired_note(official) else "")) if has_hard(totals) else "")
                       + "Time is the median per case. Memory is the peak in use, RAM plus zram, against the Pi's "
-                      "7.9 GB of usable RAM.", ""]
+                      "7.9 GB of usable RAM.", "", f"Note: {quant_note(group)}", ""]
             parts += picture(write_chart(f"thinking-{slug_name}", lambda theme: charts.dumbbell(
                 dumbbell_rows(official, total), theme, "What thinking buys"),
                 lambda theme: charts.dumbbell_mobile(dumbbell_rows(official, total), theme, "What thinking buys")),
@@ -1334,8 +1385,8 @@ def build():
         if pairs:
             low, high = pairs[0][0]["threads"], pairs[0][1]["threads"]
             parts += [f"### {low} vs {high} CPU threads", ""]
-            thread_rows = [{"label": f"{display_name(a['model'])} · thinking {a['thinking']}",
-                            "name": display_name(a["model"]), "mode": a["thinking"],
+            thread_rows = [{"label": f"{entry_name(a)} · thinking {a['thinking']}",
+                            "name": entry_name(a), "mode": a["thinking"],
                             "before": a["median_s"], "after": b["median_s"]}
                            for a, b in sorted(pairs, key=lambda pair: (pair[0]["thinking"], pair[0]["model"]))]
             parts += picture(write_chart(f"threads-{slug_name}",
@@ -1386,7 +1437,7 @@ def build():
                     # Mixed pass counts: name the models with more than one pass, the rest are single passes.
                     named = []
                     for count in [count for count in rounds if count > 1]:
-                        models = sorted({f"`{display_name(entry['model'])}`" for entry in subset
+                        models = sorted({code_name(entry) for entry in subset
                                          if entry["rounds"] == count})
                         named.append(f"{' and '.join([', '.join(models[:-1]), models[-1]] if len(models) > 1 else models)} "
                                      f"are averaged over {count} passes")

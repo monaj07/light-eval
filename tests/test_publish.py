@@ -446,6 +446,47 @@ class RunnerFailureTest(unittest.TestCase):
             self.assertIsNone(server_environment())
 
 
+class NameTest(unittest.TestCase):
+    """Names drop the default quantization and show any other in brackets, so the name stays a tag Ollama pulls."""
+
+    def test_default_quantization_is_dropped_and_others_shown_in_brackets(self):
+        name = lambda model, quant=None, **extra: publish.entry_name({"model": model, "quantization": quant, **extra}, threads=True)
+        self.assertEqual(name("hf.co/tencent/WePocketModel1.0-4B-GGUF:Q4_K_M", "Q4_K_M"), "WePocketModel1.0-4B-GGUF")
+        self.assertEqual(name("lfm3:latest", "Q4_K_M"), "lfm3")
+        self.assertEqual(name("qwen3.5:2b", "Q8_0"), "qwen3.5:2b (Q8_0)")
+        self.assertEqual(name("qwen3.5:2b"), "qwen3.5:2b", "without a recorded quantization nothing is added")
+        self.assertEqual(name("qwen3.5:2b", "Q8_0", threads_note="2 threads only"), "qwen3.5:2b (Q8_0, 2 threads only)")
+        self.assertEqual(publish.code_name({"model": "qwen3.5:2b", "quantization": "Q8_0"}), "`qwen3.5:2b` (Q8_0)",
+                         "in Markdown only the pullable tag is code")
+        # An Ollama tag keeps its quantization: without it, it would pull :latest, which can be another build.
+        self.assertEqual(name("mistral:Q4_K_M", "Q4_K_M"), "mistral:Q4_K_M")
+        # A name that already shows a non-default quantization doesn't repeat it, nor does the note list it.
+        self.assertEqual(name("hf.co/org/X-GGUF:Q8_0", "Q8_0"), "X-GGUF:Q8_0")
+        self.assertEqual(name("gemma4:e2b-it-q8_0", "Q8_0"), "gemma4:e2b-it-q8_0")
+        self.assertEqual(publish.quant_note([{"model": "gemma4:e2b-it-q8_0", "quantization": "Q8_0"}]),
+                         "All models are quantized to Q4_K_M unless their name shows another in brackets.")
+
+    def test_thinking_rows_keep_builds_of_one_tag_apart(self):
+        base = {"flag": None, "threads_note": None, "capabilities": ["thinking"], "all_tracks": [], "supported_tracks": [],
+                "suite": "1.8", "accuracy": 50.0, "median_s": 10.0}
+        rows = publish.dumbbell_rows([{**base, "model": "qwen3.5:2b", "quantization": "Q8_0", "thinking": "off"},
+                                      {**base, "model": "qwen3.5:2b", "quantization": "Q4_K_M", "thinking": "on"}], 160)
+        self.assertEqual(sorted(row["model"] for row in rows), ["qwen3.5:2b", "qwen3.5:2b (Q8_0)"])
+
+    def test_published_entries_carry_their_quantization(self):
+        found = {(entry["model"], entry["quantization"]) for entry in publish.entries()}
+        self.assertIn(("qwen3.5:2b", "Q8_0"), found)
+        self.assertTrue(all(quant for _, quant in found))
+
+    def test_quant_note_names_each_exception(self):
+        entries = [{"model": "qwen3.5:2b", "quantization": "Q8_0"}, {"model": "lfm3:latest", "quantization": "Q4_K_M"}]
+        self.assertEqual(publish.quant_note(entries), "All models are quantized to Q4_K_M unless their name shows "
+                         "another in brackets: `qwen3.5:2b` (Q8_0).")
+        self.assertEqual(publish.quant_note(entries[1:]), "All models are quantized to Q4_K_M unless their name shows "
+                         "another in brackets.")
+        self.assertIn(publish.quant_note(entries), (ROOT / "README.md").read_text())
+
+
 class PairedTestTest(unittest.TestCase):
     """The paired comparison that says which suite 1.8 gaps are significant."""
 

@@ -141,7 +141,8 @@ def build(out, suite, archives=(), archive_of=None):
         model_meta = manifest["models"].get(entry["model"], {})
         temperature = entry["temperature"] or {}
         site_entries.append({
-            "id": eid, "model": entry["model"], "name": publish.display_name(entry["model"]),
+            "id": eid, "model": entry["model"], "name": publish.entry_name(entry),
+            "quantization": entry["quantization"],
             "model_slug": publish.slug(entry["model"]), "thinking": entry["thinking"],
             "threads": entry["threads"], "primary": eid in primary_ids, "official": bool(entry["setup"]),
             "threads_note": entry.get("threads_note"), "flag": entry["flag"], "note": entry["note"],
@@ -217,6 +218,8 @@ def build(out, suite, archives=(), archive_of=None):
     data = {
         "suite": suite_module(suite).VERSION, "suite_key": suite, "protocol": SUITE_PROTOCOLS[suite],
         "updated": updated[:10],
+        # Which quantization the models use, in Markdown-style backticks (app.js renders them as code).
+        "quant_note": publish.quant_note(shown),
         # The other suites' results, kept as archive views (data/archive/<suite>/site.json).
         "archives": [{"suite": key, "version": suite_module(key).VERSION, "path": f"data/archive/{key}/"}
                      for key in archives],

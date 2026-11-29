@@ -450,22 +450,37 @@ function bars(el, rows, o) {
 function entryLabel(e) { return `${e.name}${e.thinking === "on" ? " · on" : " · off"}`; }
 
 /* ---------- chart: dumbbell (thinking off to on) ---------- */
+let measureCtx;
+function textWidth(text, font) {
+  measureCtx ||= document.createElement("canvas").getContext("2d");
+  measureCtx.font = font;
+  return measureCtx.measureText(text).width;
+}
 function dumbbell(el, rows, key, o) {
-  const W = Math.max(300, el.clientWidth), small = W < 560;
-  const labelW = small ? 0 : 190, rowH = small ? 44 : 34, m = { t: 10, b: 30 };
-  const left = small ? 14 : labelW + 14, right = W - 64, H = m.t + rows.length * rowH + m.b;
+  // Names sit in a column on the left, level with their dots, when that leaves room for the plot;
+  // on narrow screens each name sits just above its own dots, with alternate rows banded.
+  const W = Math.max(300, el.clientWidth);
+  const font = `12.5px ${getComputedStyle(el).fontFamily}`;
+  // Names start 10 px inside their band; the plot starts 28 px after the longest one.
+  const inset = 10, labelW = inset + Math.ceil(Math.max(0, ...rows.map((row) => textWidth(row.name, font))));
+  const small = W - labelW - 28 - 64 < 240;
+  const rowH = small ? 46 : 44, m = { t: 10, b: 30 };
+  const left = small ? 14 : labelW + 28, right = W - 64, H = m.t + rows.length * rowH + m.b;
   const x = o.log
     ? (v) => left + (right - left) * (Math.log10(v) - Math.log10(o.min)) / (Math.log10(o.max) - Math.log10(o.min))
     : (v) => left + (right - left) * (v - o.min) / (o.max - o.min);
   let s = svgOpen(W, H, o.title);
+  rows.forEach((row, i) => {
+    if (i % 2 === 0) s += `<rect x="0" y="${m.t + i * rowH}" width="${W}" height="${rowH}" rx="6" fill="rgba(127,127,127,.07)"/>`;
+  });
   for (const t of o.ticks) {
     s += `<line x1="${x(t)}" x2="${x(t)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--grid)"/>`;
     s += `<text x="${x(t)}" y="${H - m.b + 16}" text-anchor="middle" font-size="11.5">${o.tick(t)}</text>`;
   }
   rows.forEach((row, i) => {
-    const top = m.t + i * rowH, cy = small ? top + 30 : top + rowH / 2;
-    if (small) s += `<text x="${left - 6}" y="${top + 13}" font-size="12" style="fill:var(--ink);font-weight:600">${esc(row.name)}</text>`;
-    else s += `<text x="${labelW}" y="${cy + 4}" text-anchor="end" font-size="12.5" style="fill:var(--ink)">${esc(row.name)}</text>`;
+    const top = m.t + i * rowH, cy = small ? top + 31 : top + rowH / 2;
+    if (small) s += `<text x="${left - 6}" y="${top + 17}" font-size="12" style="fill:var(--ink);font-weight:600">${esc(row.name)}</text>`;
+    else s += `<text x="${inset}" y="${cy + 4}" font-size="12.5" style="fill:var(--ink);font-weight:600">${esc(row.name)}</text>`;
     const a = row.off?.[key], b = row.on?.[key];
     if (a != null && b != null) s += `<line x1="${x(a)}" x2="${x(b)}" y1="${cy}" y2="${cy}" stroke="var(--muted)" stroke-width="3" opacity=".5"/>`;
     for (const mode of ["off", "on"]) {

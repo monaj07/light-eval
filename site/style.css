@@ -207,6 +207,9 @@ td.heat-td { padding: 3px; }
 .legend i.plain { background: var(--muted); }
 .legend i.ringed { background: var(--muted); box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--on); margin: 0 3px; }
 .legend i.line.front { border-top: 2px solid var(--accent); opacity: .45; }
+.scatter-mode { display: flex; align-items: center; gap: 8px; margin: 18px 0 2px; font-size: 15px; }
+.scatter-mode i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; background: var(--muted); }
+.scatter-mode i.ringed { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--on); margin: 0 3px; }
 .legend .logo { width: 18px; height: 18px; border-radius: 50%; font-size: .62rem; margin-right: 5px; vertical-align: -4px; }
 
 /* Tooltip */

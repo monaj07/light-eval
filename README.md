@@ -85,8 +85,13 @@ Note: All models are quantized to Q4_K_M unless their name shows another in brac
 #### Accuracy, speed and memory
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/score-vs-time-raspberry-pi-5-8-gb-dark.svg">
-  <img alt="Cases passed against median time per case on Raspberry Pi 5 (8 GB); each point is a model, marked with its maker's badge, with an orange ring for thinking on" src="docs/assets/score-vs-time-raspberry-pi-5-8-gb-light.svg" width="920">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/score-vs-time-raspberry-pi-5-8-gb-off-dark.svg">
+  <img alt="Cases passed against median time per case on Raspberry Pi 5 (8 GB) with thinking off; each point is a model, marked with its maker's badge" src="docs/assets/score-vs-time-raspberry-pi-5-8-gb-off-light.svg" width="920">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/score-vs-time-raspberry-pi-5-8-gb-on-dark.svg">
+  <img alt="Cases passed against median time per case on Raspberry Pi 5 (8 GB) with thinking on; each point is a model, marked with its maker's badge" src="docs/assets/score-vs-time-raspberry-pi-5-8-gb-on-light.svg" width="920">
 </picture>
 
 Model logos belong to their makers and are shown only to identify the models.

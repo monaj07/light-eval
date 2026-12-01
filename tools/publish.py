@@ -972,12 +972,15 @@ def svg_chart(points, theme, title):
     """Accuracy against median time per case, drawn like the site's chart: each result is its maker's
     badge, thinking on adds an orange ring and the word "thinking" under its label, and a model that
     didn't reliably fit gets a dashed outline. The plot keeps the README's full 920 px width with the
-    legend in a row above; both axes hug the data; every label sits beside its own point."""
+    legend in a row above; both axes hug the data; every label sits beside its own point. The README
+    draws one chart per thinking mode, so each mode's time range gets the full width; a chart of one
+    mode leaves that mode out of the legend and the labels, since its title names it."""
     t = THEMES[theme]
     width, height = 920, 760
     left, top, plot_w, plot_h = 68, 150, 824, 540
     font = 'font-family="system-ui, -apple-system, Segoe UI, sans-serif"'
     tile, ring = 15, 4  # badge radius, and the extra radius of the thinking-on ring
+    modes = {point["thinking"] for point in points}
 
     def radius(point):
         return tile + (ring if point["thinking"] == "on" else 0)
@@ -1037,7 +1040,7 @@ def svg_chart(points, theme, title):
     # Legend row: the two thinking modes, the makers present, then the fit marker.
     ly, lx = 100, 24
     for mode, label in (("off", "Thinking off"), ("on", "Thinking on")):
-        if not any(point["thinking"] == mode for point in points):
+        if mode not in modes or len(modes) == 1:
             continue
         out.append(f'<circle cx="{lx + tile}" cy="{ly}" r="{tile - 4}" fill="none" stroke="{t["ink2"]}" stroke-width="1.5"/>')
         if mode == "on":
@@ -1109,7 +1112,7 @@ def svg_chart(points, theme, title):
         label = f'{entry_name(point)} · {charts.whole(accuracy(point))}%'
         # As on the site, a second line says "thinking" for thinking on; flags and a different thread
         # count join it, so the label stays narrow.
-        notes = (["thinking"] if point["thinking"] == "on" else []) + (["hung the Pi"] if point["flag"] else []) \
+        notes = (["thinking"] if point["thinking"] == "on" and len(modes) > 1 else []) + (["hung the Pi"] if point["flag"] else []) \
             + ([point["threads_note"]] if point.get("threads_note") else [])
         note = " · ".join(notes) if notes else None
         w = max(text_width(label, 14.5), text_width(note or "", 12.5))
@@ -1404,11 +1407,17 @@ def build():
                   "<summary>All tables: per-track scores, speed, where the time goes, memory, temperature, "
                   "threads, and the accuracy, speed and memory chart</summary>", ""]
         parts += ["#### Accuracy, speed and memory", ""]
-        base = f"score-vs-time-{slug_name}"
-        for theme in THEMES:
-            write_svg(f"{base}-{theme}.svg", svg_chart(group, theme, f"Accuracy and speed on {name}"))
-        parts += picture(base, f"Cases passed against median time per case on {name}; each point is a model, "
-                               "marked with its maker's badge, with an orange ring for thinking on")
+        # One chart per thinking mode: their times differ by up to 100 times, so on one axis the
+        # thinking-off results crowd into a corner.
+        for mode in ("off", "on"):
+            subset = [entry for entry in group if entry["thinking"] == mode]
+            if not subset:
+                continue
+            base = f"score-vs-time-{slug_name}-{mode}"
+            for theme in THEMES:
+                write_svg(f"{base}-{theme}.svg", svg_chart(subset, theme, f"Thinking {mode}: accuracy and speed on {name}"))
+            parts += picture(base, f"Cases passed against median time per case on {name} with thinking {mode}; "
+                                   "each point is a model, marked with its maker's badge")
         parts += ["Model logos belong to their makers and are shown only to identify the models.", ""]
         for note in sorted({entry["note"] for entry in group if entry["note"]}):
             parts += [f"Note: {note}", ""]

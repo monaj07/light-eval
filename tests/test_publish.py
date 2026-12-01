@@ -339,8 +339,10 @@ class AddTest(unittest.TestCase):
         heatmap = svgs["tracks-raspberry-pi-5-8-gb-light.svg"]
         self.assertLessEqual(int(re.search(r'width="(\d+)"', heatmap).group(1)), 920)
         self.assertIn(">Instr<", heatmap)
-        bubbles, labels = BubbleChartTest().layout(svgs["score-vs-time-raspberry-pi-5-8-gb-light.svg"])
+        bubbles, labels = BubbleChartTest().layout(svgs["score-vs-time-raspberry-pi-5-8-gb-on-light.svg"])
         self.assertEqual((len(bubbles), [name for name, _ in labels]), (1, ["gemma4:e2b · 100%"]))
+        self.assertNotIn("score-vs-time-raspberry-pi-5-8-gb-off-light.svg", svgs, "a mode with no results has no chart")
+        self.assertNotIn(">thinking<", svgs["score-vs-time-raspberry-pi-5-8-gb-on-light.svg"], "its title names the mode")
 
     def test_suite_1_7_readme_until_the_switch(self):
         shutil.copytree(SOURCE, self.tmp / "published" / "old")
@@ -639,9 +641,11 @@ class BubbleChartTest(unittest.TestCase):
             self.assertGreaterEqual(gaps[1], 0, f"{name} covers another bubble")
             self.assertLess(gaps[0], gaps[1], f"{name} is nearer another bubble than its own")
 
-    def test_published_chart(self):
-        svg = (ROOT / "docs" / "assets" / "score-vs-time-raspberry-pi-5-8-gb-light.svg").read_text()
-        self.check(svg, svg.count('class="pt"'))
+    def test_published_charts(self):
+        for mode in ("off", "on"):
+            with self.subTest(mode=mode):
+                svg = (ROOT / "docs" / "assets" / f"score-vs-time-raspberry-pi-5-8-gb-{mode}-light.svg").read_text()
+                self.check(svg, svg.count('class="pt"'))
 
     def test_crowded_chart(self):
         # A tight cluster of similar models, as a batch of new small models would add.

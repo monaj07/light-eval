@@ -14,7 +14,6 @@ let tips = [];                        // tooltip HTML, referenced by data-tip in
 
 const F = { thinking: "all", threads: "main", fits: false, q: "" };   // leaderboard filters
 let sortKey = "accuracy", sortDir = -1;
-const hidden = { off: false, on: false };                             // chart legend toggles
 let scatterX = "median_s";
 
 /* ---------- formatting ---------- */
@@ -313,15 +312,16 @@ function placeLabels(items, bounds, { drop = false } = {}) {
 }
 
 /* ---------- chart: accuracy against time or memory ---------- */
-function scatter(el, list) {
+// One chart per thinking mode, each fitted to its own results: their times differ by up to 100 times,
+// so on one axis the thinking-off results crowd into a corner.
+function scatter(el, list, mode) {
   const W = Math.max(300, el.clientWidth), small = W < 560;
   const H = small ? 440 : 540, m = { l: small ? 40 : 52, r: small ? 10 : 20, t: 16, b: 48 };
   const pw = W - m.l - m.r, ph = H - m.t - m.b;
   const byTime = scatterX === "median_s";
-  const all = list.filter((e) => e[scatterX] != null);
-  const shown = all.filter((e) => !hidden[e.thinking]);
-  const xs = all.map((e) => e[scatterX]), ys = all.map((e) => e.accuracy);
-  const yLo = Math.max(0, Math.floor((Math.min(...ys) - 8) / 10) * 10), yHi = 100;
+  const shown = list.filter((e) => e.thinking === mode && e[scatterX] != null);
+  const xs = shown.map((e) => e[scatterX]), ys = shown.map((e) => e.accuracy);
+  const yLo = Math.max(0, Math.floor((Math.min(...ys) - 8) / 10) * 10), yHi = Math.min(100, Math.ceil((Math.max(...ys) + 8) / 10) * 10);
   let x;
   if (byTime) {
     const lo = Math.log10(Math.min(...xs) / 1.5), hi = Math.log10(Math.max(...xs) * 1.5);
@@ -335,7 +335,7 @@ function scatter(el, list) {
   }
   const y = (v) => m.t + ph * (yHi - v) / (yHi - yLo);
   const R = small ? 11 : 13.5;
-  let s = svgOpen(W, H, byTime ? "Accuracy against median time per case" : "Accuracy against peak memory");
+  let s = svgOpen(W, H, `${byTime ? "Accuracy against median time per case" : "Accuracy against peak memory"}, thinking ${mode}`);
   for (let v = yLo; v <= yHi; v += 10) {
     s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/>`;
     s += `<text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12">${v}%</text>`;
@@ -354,7 +354,7 @@ function scatter(el, list) {
   s += `<text x="${m.l + pw / 2}" y="${H - 8}" text-anchor="middle" font-size="12.5" style="fill:var(--ink);font-weight:600">${byTime ? "Median time per case (log scale)" : "Peak memory in use (RAM + zram)"}</text>`;
   // Points: every result the same size, drawn as its family's logo tile; thinking on adds an orange ring.
   const items = shown.map((e) => {
-    const name = e.name, sub = e.thinking === "on" ? "thinking" : null;
+    const name = e.name, sub = null;  // the chart's heading names the mode
     const size = small ? 11 : 12.5;
     const w = Math.max(name.length * size * 0.6, sub ? sub.length * (size - 1.5) * 0.58 : 0) + 4;
     return { e, x: x(e[scatterX]), y: y(e.accuracy), r: R + (e.thinking === "on" ? 3 : 0), w, h: sub ? 27 : 15, name, sub, size };
@@ -385,6 +385,7 @@ function scatter(el, list) {
   el.innerHTML = s + "</svg>";
 }
 function scatterBlock(list, id) {
+  const modes = ["off", "on"].filter((mode) => list.some((e) => e.thinking === mode));
   return `<div class="card pad">
     <div class="section-head" style="margin-bottom:6px">
       <div class="legend" id="${id}-legend"></div>
@@ -392,28 +393,20 @@ function scatterBlock(list, id) {
         <button type="button" data-x="median_s" aria-pressed="${scatterX === "median_s"}">Time</button>
         <button type="button" data-x="peak_mem_gb" aria-pressed="${scatterX === "peak_mem_gb"}">Memory</button></div>
     </div>
-    <div class="chart" id="${id}"></div>
-    <p class="note">Up is more accurate, left is faster (or leaner). Each point is a model, marked with its maker's logo; an orange ring and the word <em>thinking</em> mark thinking on, and a dashed outline a model that didn't fit in memory. Hover or tap a point for details; click to open the model.</p></div>`;
+    ${modes.map((mode) => `<h3 class="scatter-mode"><i class="${mode === "on" ? "ringed" : "plain"}"></i>Thinking ${mode}</h3><div class="chart" id="${id}-${mode}"></div>`).join("")}
+    <p class="note">Up is more accurate, left is faster (or leaner). Each chart has its own scale. Each point is a model, marked with its maker's logo; an orange ring marks thinking on, and a dashed outline a model that didn't fit in memory. Hover or tap a point for details; click to open the model.</p></div>`;
 }
 function mountScatter(list, id) {
-  const el = document.getElementById(id), legend = document.getElementById(`${id}-legend`);
+  const legend = document.getElementById(`${id}-legend`), card = legend.closest(".card");
+  const charts = ["off", "on"].map((mode) => [mode, document.getElementById(`${id}-${mode}`)]).filter(([, el]) => el);
   const families = [...new Map(list.map((e) => [family(e.model).family, family(e.model)])).values()];
-  const drawLegend = () => {
-    legend.innerHTML = ["off", "on"].filter((mode) => list.some((e) => e.thinking === mode)).map((mode) =>
-      `<button type="button" data-mode="${mode}" aria-pressed="${!hidden[mode]}"><i class="${mode === "on" ? "ringed" : "plain"}"></i>Thinking ${mode}</button>`).join("")
-      + families.map((f) => `<span>${logo(f.match)}${esc(f.family)}</span>`).join("");
-  };
-  drawLegend();
-  legend.addEventListener("click", (ev) => {
-    const b = ev.target.closest("button[data-mode]"); if (!b) return;
-    hidden[b.dataset.mode] = !hidden[b.dataset.mode]; drawLegend(); scatter(el, list);
-  });
-  el.parentElement.querySelectorAll("button[data-x]").forEach((b) => b.addEventListener("click", () => {
+  legend.innerHTML = families.map((f) => `<span>${logo(f.match)}${esc(f.family)}</span>`).join("");
+  card.querySelectorAll("button[data-x]").forEach((b) => b.addEventListener("click", () => {
     scatterX = b.dataset.x;
-    el.parentElement.querySelectorAll("button[data-x]").forEach((o) => o.setAttribute("aria-pressed", o === b));
-    scatter(el, list);
+    card.querySelectorAll("button[data-x]").forEach((o) => o.setAttribute("aria-pressed", o === b));
+    for (const [mode, el] of charts) scatter(el, list, mode);
   }));
-  addChart(el, (node) => scatter(node, list));
+  for (const [mode, el] of charts) addChart(el, (node) => scatter(node, list, mode));
 }
 
 /* ---------- chart: horizontal bars, ranges and stacks ---------- */
@@ -582,7 +575,7 @@ function pageOverview() {
     <p class="note" style="margin-top:-4px">Updated ${esc(D.updated)}</p>
     <section class="section"><div class="section-head"><h2>Picks</h2><p>Chosen from the data by the rule under each card, among official results that fit in memory.</p></div>
       <div class="grid grid-3">${pick("Most accurate", top, "Highest accuracy.")}${pick("Fastest accurate", fast80, "Shortest time per case with at least 80% accuracy.")}${pick("Quick answers", quick, "Highest accuracy at 15 seconds per case or less.")}</div></section>
-    <section class="section"><div class="section-head"><h2>Accuracy and speed</h2><p>Every result on one chart. Thinking on is more accurate but slower.</p></div>${scatterBlock(list, "ov-scatter")}</section>
+    <section class="section"><div class="section-head"><h2>Accuracy and speed</h2><p>One chart per thinking mode. Thinking on is more accurate but slower.</p></div>${scatterBlock(list, "ov-scatter")}</section>
     <section class="section"><div class="section-head"><h2>Top results</h2><a href="#/leaderboard">Full leaderboard →</a></div>${leaderboardTable(items, { limit: 6, sortable: false })}<p class="note">${quantNote()}</p></section>`;
   mountScatter(list, "ov-scatter");
 }

@@ -433,49 +433,44 @@ def leading_group(ranked, ahead):
     return size
 
 
-def lead_sentence(mode, names, size, beats_all, prefix=True):
-    """The site's and README's shared sentence on one thinking mode's paired tests."""
-    start = f"With thinking {mode}, " if prefix else ""
+def lead_sentence(names, size, beats_all):
+    """What the paired tests say about the top of one thinking mode, for the README's key."""
     if size == len(names):
-        text = f"{start}no two results differ significantly."
-    elif size > 1:
-        text = f"{start}the top {size}, {join(names[:size])}, don't differ significantly from each other."
-    elif beats_all:
-        text = f"{start}{names[0]} is significantly ahead of every other result."
-    else:
-        text = f"{start}the paired test separates {names[0]} from the next result."
-    return text[0].upper() + text[1:]
+        return "no two results differ significantly"
+    if size > 1:
+        return f"the top {size} are statistically tied"
+    if beats_all:
+        return f"{names[0]} is ahead of every other result"
+    return f"{names[0]} is ahead of the next result"
 
 
 def paired_note(group, name=None):
-    """What the paired tests separate, per thinking mode, for the README."""
+    """The README's ties and gaps: one line per thinking mode, the significant gaps grouped by who
+    trails whom, without case counts, so it stays short as models are added."""
     name = name or code_name
-    sentences = []
+    lines = []
     for mode in ("off", "on"):
         ranked = sorted((entry for entry in group if entry["thinking"] == mode and comparable(entry)),
                         key=lambda entry: -entry["accuracy"])
         if len(ranked) < 2:
             continue
-        tests = paired_tests(ranked)
-        ahead = paired_ahead(ranked, tests)
+        ahead = paired_ahead(ranked)
         size = leading_group(ranked, ahead)
         names = [name(entry) for entry in ranked]
-        sentences.append(lead_sentence(mode, names, size, len(ahead[0]) == len(ranked) - 1))
-        gaps = []
+        parts = [lead_sentence(names, size, len(ahead[0]) == len(ranked) - 1)]
+        # Results that trail the same set of others are named together.
+        trailing = {}
         for loser in range(len(ranked)):
-            winners = [i for i in range(len(ranked)) if loser in ahead[i]]
-            if not winners:
-                continue
-            if len(winners) == len(ranked) - 1:
-                gaps.append(f"{names[loser]} is behind every other result")
-                continue
-            def split(i):
-                wins, losses = tests[(min(i, loser), max(i, loser))][:2]
-                return f"{names[i]} ({max(wins, losses)} cases to {min(wins, losses)})"
-            gaps.append(f"{names[loser]} is behind {join([split(i) for i in winners])}")
-        if gaps:
-            sentences.append("Significant gaps: " + "; ".join(gaps) + ".")
-    return " ".join(sentences)
+            winners = tuple(i for i in range(len(ranked)) if loser in ahead[i])
+            if winners:
+                trailing.setdefault(winners, []).append(loser)
+        for winners, losers in trailing.items():
+            whom = ("every other result" if len(losers) == 1 and len(winners) == len(ranked) - 1
+                    else join([names[i] for i in winners]))
+            verb = "trails" if len(losers) == 1 else "each trail"
+            parts.append(f"{join([names[i] for i in losers])} {verb} {whom}")
+        lines.append(f"**Thinking {mode}:** " + "; ".join(parts) + ".")
+    return lines
 
 
 def join(items):
@@ -1364,16 +1359,21 @@ def build():
         total = totals["all"]
         if official:
             parts += ["### At a glance", "", glance_table(official, total, has_hard(totals)), "",
-                      "Accuracy is the share of cases passed on the tracks the model supports; Tracks shows how many "
-                      f"of the {len(totals['tracks'])} that is. A track a model can't attempt (no vision, for example) "
-                      "is not counted as 0%. "
-                      + (("The 95% interval (Wilson) shows how far the accuracy could move by chance with this many "
-                          "cases. Every model answers the same cases, so a paired test over the cases where two "
-                          "models differ (exact McNemar, Holm-adjusted across the pairs in each mode, p < 0.05) "
-                          "separates results better than overlapping intervals do. "
-                          + (paired_note(official) + " " if paired_note(official) else "")) if has_hard(totals) else "")
-                      + "Time is the median per case. Memory is the peak in use, RAM plus zram, against the Pi's "
-                      "7.9 GB of usable RAM.", "", f"Note: {quant_note(group)}", ""]
+                      "How to read it:", "",
+                      "- **Accuracy** is the share of cases passed on the tracks the model supports (**Tracks**, "
+                      f"out of {len(totals['tracks'])}); a track it can't attempt (no vision, for example) doesn't "
+                      "count as 0%."
+                      + (" The **95% interval** shows how far it could move by chance with this many cases."
+                         if has_hard(totals) else ""),
+                      "- **Time** is the median per case. **Memory** is the peak in use, RAM plus zram, against "
+                      "the Pi's 7.9 GB of usable RAM.",
+                      f"- **Quantization:** {quant_note(group)}"]
+            ties = paired_note(official) if has_hard(totals) else []
+            if ties:
+                parts += ["- **Ties and gaps** (a paired test over the cases where two results differ: exact "
+                          "McNemar, Holm-adjusted within each mode, p < 0.05):"]
+                parts += [f"  - {line}" for line in ties]
+            parts += [""]
             parts += picture(write_chart(f"thinking-{slug_name}", lambda theme: charts.dumbbell(
                 dumbbell_rows(official, total), theme, "What thinking buys"),
                 lambda theme: charts.dumbbell_mobile(dumbbell_rows(official, total), theme, "What thinking buys")),

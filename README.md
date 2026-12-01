@@ -24,7 +24,15 @@
 
 ## Results
 
-**Bottom line (suite 1.8):** suite 1.8 is much harder than 1.7, and with thinking off no small model stands out. The top five, `WePocketModel1.0-4B` (43%), `gemma4:e2b` (43%), `qwen3.5:4b` (41%), `lfm3-vl:2b` (38%) and `qwen3.5:2b` (34% in both its Q8_0 and Q4_K_M builds), aren't separated by a paired test of their case-by-case results; with 160 cases, the only significant gaps are `gemma4:e2b` over `lfm3` and every model over `LFM2.5-1.2B`. Speed and memory separate them more than accuracy does: `lfm3-vl:2b` takes 8.7 seconds per case in 3.1 GB, against 13.6 seconds and 6.2 GB for `gemma4:e2b` and 22–27 seconds in 5.4–6.3 GB for the two 4B models. Every model fails nearly all arithmetic and code cases with thinking off. CPU temperature peaks at 79 °C with the official Active Cooler, without throttling. Thinking on lifts three models by 26–41 points: `lfm3` scores 73% (on the text tracks; it has no vision), `gemma4:e2b` 69% and `lfm3-vl:2b` 64%, and no paired test separates them. The cost is time: `gemma4:e2b` takes 1.2 minutes per case and never hit the 10-minute limit, while `lfm3` and `lfm3-vl:2b` take 3.2 and 3.6 minutes, and 30 and 39 of their cases timed out. The Qwen models write too slowly to finish thinking within the limit, and most of their cases time out before any answer: `qwen3.5:4b` (about 3 tokens per second) falls from 41% to 31%, and `qwen3.5:2b` (Q8_0, about 5 tokens per second) stays at 34%. The Q4_K_M build of `qwen3.5:2b`, `qwen3.5:2b-q4_K_M`, writes about 7 tokens per second and reaches 43%; with thinking off it matches the Q8_0 build's 34% in 1 GB less, so it is the better choice of the two for text (it reads images about 5 times slower). The suite 1.7 results, where thinking-on `lfm3-vl:2b` led with 94%, stay on [the results site](https://monaj07.github.io/light-eval/?suite=1.7) and in [`docs/results/`](docs/results/).
+**Bottom line (suite 1.8)**
+
+- **Best overall: `gemma4:e2b` with thinking on.** It scores 69% at 1.2 minutes per case, with no timeouts, in 6.1 GB. `lfm3` (73%, text only) and `lfm3-vl:2b` (64%) are statistically level with it, but take 3–4 minutes per case and time out on 30–39 cases.
+- **With thinking off, no model stands out.** The top five score 34–43% and no paired test separates them. `lfm3-vl:2b` is the fastest and leanest of them (8.7 seconds per case, 3.1 GB). Arithmetic and code are out of reach without thinking.
+- **The Qwen models are too slow to think on a Pi.** At 3–7 tokens per second, 46–65% of their cases hit the 10-minute limit, and `qwen3.5:4b` drops from 41% to 31%.
+- **For `qwen3.5:2b`, pull `qwen3.5:2b-q4_K_M` for text.** It matches the default Q8_0 build with thinking off (34%), scores higher with thinking on (43% against 34%) and needs 1 GB less, but reads images about 5 times slower.
+- **Every model fits in 8 GB**, and with the official Active Cooler the CPU peaks at 79 °C, without throttling.
+
+Suite 1.8 is much harder than suite 1.7, whose results stay on [the results site](https://monaj07.github.io/light-eval/?suite=1.7).
 
 <!-- results:start -->
 <!-- Generated: edit tools/publish.py and run `python3 tools/publish.py build`, not this section. -->
@@ -57,9 +65,14 @@ Setup: Raspberry Pi 5 8 GB; Raspberry Pi OS Lite 64-bit, headless; official Rasp
 | `qwen3.5:4b` | on | **31%** | 25–39% | 8/8 | 10.0 min | ✅ 6.3 GB | 104 cases hit the 10-minute limit |
 | `LFM2.5-1.2B-Instruct-GGUF` | off | **17%** | 12–24% | 7/8 (no vision) | 5.1 s | ✅ 1.7 GB |  |
 
-Accuracy is the share of cases passed on the tracks the model supports; Tracks shows how many of the 8 that is. A track a model can't attempt (no vision, for example) is not counted as 0%. The 95% interval (Wilson) shows how far the accuracy could move by chance with this many cases. Every model answers the same cases, so a paired test over the cases where two models differ (exact McNemar, Holm-adjusted across the pairs in each mode, p < 0.05) separates results better than overlapping intervals do. With thinking off, the top 7, `WePocketModel1.0-4B-GGUF`, `gemma4:e2b`, `qwen3.5:4b`, `lfm3-vl:2b`, `qwen3.5:2b` (Q8_0), `qwen3.5:2b-q4_K_M` and `lfm3-omni:2b`, don't differ significantly from each other. Significant gaps: `lfm3` is behind `gemma4:e2b` (26 cases to 6); `LFM2.5-1.2B-Instruct-GGUF` is behind every other result. With thinking on, the top 3, `lfm3`, `gemma4:e2b` and `lfm3-vl:2b`, don't differ significantly from each other. Significant gaps: `qwen3.5:2b-q4_K_M` is behind `lfm3` (47 cases to 5), `gemma4:e2b` (53 cases to 12) and `lfm3-vl:2b` (43 cases to 9); `qwen3.5:2b` (Q8_0) is behind `lfm3` (58 cases to 1), `gemma4:e2b` (65 cases to 10) and `lfm3-vl:2b` (53 cases to 5); `qwen3.5:4b` is behind `lfm3` (62 cases to 0), `gemma4:e2b` (64 cases to 4), `lfm3-vl:2b` (56 cases to 3) and `qwen3.5:2b-q4_K_M` (27 cases to 8). Time is the median per case. Memory is the peak in use, RAM plus zram, against the Pi's 7.9 GB of usable RAM.
+How to read it:
 
-Note: All models are quantized to Q4_K_M unless their name shows another in brackets: `qwen3.5:2b` (Q8_0).
+- **Accuracy** is the share of cases passed on the tracks the model supports (**Tracks**, out of 8); a track it can't attempt (no vision, for example) doesn't count as 0%. The **95% interval** shows how far it could move by chance with this many cases.
+- **Time** is the median per case. **Memory** is the peak in use, RAM plus zram, against the Pi's 7.9 GB of usable RAM.
+- **Quantization:** All models are quantized to Q4_K_M unless their name shows another in brackets: `qwen3.5:2b` (Q8_0).
+- **Ties and gaps** (a paired test over the cases where two results differ: exact McNemar, Holm-adjusted within each mode, p < 0.05):
+  - **Thinking off:** the top 7 are statistically tied; `lfm3` trails `gemma4:e2b`; `LFM2.5-1.2B-Instruct-GGUF` trails every other result.
+  - **Thinking on:** the top 3 are statistically tied; `qwen3.5:2b-q4_K_M` and `qwen3.5:2b` (Q8_0) each trail `lfm3`, `gemma4:e2b` and `lfm3-vl:2b`; `qwen3.5:4b` trails `lfm3`, `gemma4:e2b`, `lfm3-vl:2b` and `qwen3.5:2b-q4_K_M`.
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/thinking-raspberry-pi-5-8-gb-mobile-dark.svg">

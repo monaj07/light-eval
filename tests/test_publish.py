@@ -573,12 +573,11 @@ class PairedTestTest(unittest.TestCase):
 
     def test_lead_sentence(self):
         names = ["`a`", "`b`", "`c`"]
-        self.assertEqual(publish.lead_sentence("off", names, 3, False), "With thinking off, no two results differ significantly.")
-        self.assertEqual(publish.lead_sentence("off", names, 2, False),
-                         "With thinking off, the top 2, `a` and `b`, don't differ significantly from each other.")
-        self.assertEqual(publish.lead_sentence("on", names, 1, True), "With thinking on, `a` is significantly ahead of every other result.")
+        self.assertEqual(publish.lead_sentence(names, 3, False), "no two results differ significantly")
+        self.assertEqual(publish.lead_sentence(names, 2, False), "the top 2 are statistically tied")
+        self.assertEqual(publish.lead_sentence(names, 1, True), "`a` is ahead of every other result")
         # Separated from the next result only: never claim it beats every other one.
-        self.assertEqual(publish.lead_sentence("on", names, 1, False), "With thinking on, the paired test separates `a` from the next result.")
+        self.assertEqual(publish.lead_sentence(names, 1, False), "`a` is ahead of the next result")
 
     def test_only_official_one_pass_results_are_compared(self):
         a, b = self.outcomes(40, 0)
@@ -592,9 +591,13 @@ class PairedTestTest(unittest.TestCase):
         group = [self.entry(60, self.passing((0, 60))), self.entry(55, self.passing((0, 55))), self.entry(10, self.passing((0, 10)))]
         name = lambda entry: entry["model"]
         self.assertEqual(publish.paired_note(group, name),
-                         "With thinking off, the top 2, m60 and m55, don't differ significantly from each other. "
-                         "Significant gaps: m10 is behind every other result.")
-        self.assertEqual(publish.paired_note(group[:1], name), "")
+                         ["**Thinking off:** the top 2 are statistically tied; m10 trails every other result."])
+        self.assertEqual(publish.paired_note(group[:1], name), [])
+        # Results trailing the same others are named together, so the note stays short.
+        four = [self.entry(60, self.passing((0, 60))), self.entry(58, self.passing((0, 58))),
+                self.entry(12, self.passing((0, 12))), self.entry(10, self.passing((0, 10)))]
+        self.assertEqual(publish.paired_note(four, name),
+                         ["**Thinking off:** the top 2 are statistically tied; m12 and m10 each trail m60 and m58."])
 
     def test_published_entries_carry_their_case_outcomes(self):
         for entry in publish.entries():

@@ -1,16 +1,97 @@
 # Methodology
 
-This document describes how Light Eval runs and scores models. The [README](../README.md) has the quick start and the results; [CHANGELOG.md](../CHANGELOG.md) has the suite version history.
+This page describes how Light Eval runs and scores models for **suite 1.8.0 under protocol 4**, the suite the README and the site show. The [README](../README.md) has the quick start and results; [ANALYSIS.md](ANALYSIS.md) shows how models actually fail; [SUITE_1_8_DESIGN.md](SUITE_1_8_DESIGN.md) explains how every case was designed and calibrated; [OFFICIAL_RUNS.md](OFFICIAL_RUNS.md) has the exact commands behind the published runs; and [CHANGELOG.md](../CHANGELOG.md) has the version history. Suite 1.7 (protocol 3: three passes, 65 cases) can still be run with `--suite 1.7`; its protocol is in OFFICIAL_RUNS.md, and its results stay on [the results site](https://monaj07.github.io/light-eval/?suite=1.7).
 
-> **Suite 1.8 is now the runner's default.** The track descriptions, case counts and pass schedule below are suite 1.7's (protocol 3), the previous suite, whose results stay on [the results site](https://monaj07.github.io/light-eval/?suite=1.7). Suite 1.8's eight tracks, three tiers, scoring and protocol 4 (one pass plus a repeatability sample) are described in [SUITE_1_8_DESIGN.md](SUITE_1_8_DESIGN.md) and [CHANGELOG.md](../CHANGELOG.md); this page will be rewritten for suite 1.8 once its thinking-on runs are published. The server setup, phases and telemetry are the same for both.
+## The suite
+
+Suite 1.8 has **160 cases in eight tracks of 20**. Each track has 3 controls, 7 challenges and 10 hard cases, except code, whose 20 cases are all hard: 21 controls, 49 challenges and 90 hard cases in all. Every case is a realistic task with a single checkable answer, and every new or changed case was solved blind (by a reviewer who saw only the prompts and images) before it was committed. Agent cases are the exception, since solving them needs the simulator in the source.
+
+| Track | What a case is | Answer |
+|---|---|---|
+| 🔢 Arithmetic | Everyday word problems, many with an extra step, a distractor number or a calendar boundary | a number in `{"answer": …}`, exact, or within a stated tolerance for money |
+| 🧾 Structured output | Extract, normalise, group or convert messy text into exact JSON | the JSON itself, compared field by field |
+| 🛠️ Agent | Tasks against a simulated small business: 41 tools across shop, customers, tickets, email, calendar, files, smart home, stock and utilities | the tool calls and the final state, and a final `{"answer": …}` |
+| 👁️ Vision | Ten of the author's photographs and ten drawings (charts, a floor plan, a timetable, a flowchart), each needing reading plus a step of reasoning | `{"answer": …}`: a number, short string, time or option letter |
+| 📜 Context | Questions over long logs, where records revise each other, IDs look alike and the answer may be absent | `{"answer": …}`, or `"not found"` when the log doesn't say |
+| 📚 RAG | A question and 4 to 8 short passages with IDs, some outdated, off-topic or carrying planted instructions | `{"answer": …, "sources": [IDs]}`, with `null` when the passages don't answer |
+| ✍️ Instructions | Short writing tasks with several rules at once (lengths, counts, casing, order, layout) | free text, checked rule by rule |
+| 💻 Code | Write, fix, trace and test small Python functions (and one SQL query) | a code block, or a JSON answer for output prediction and test generation |
+
+Context logs are generated from a fixed seed, and their answers are computed from the generated records; arithmetic answers are computed from the prompt's numbers. Vision photos had all metadata removed and bystanders' faces blurred. The case files and images are hashed into each run's manifest, so a published run is tied to exact cases.
+
+## How answers are scored
+
+There is no LLM judge. Each answer is parsed and compared exactly, with types mattering: `1` is not `"1"`, and an integer answer must be an integer. List order matters unless the case says otherwise.
+
+**Formats.** Where the answer is a typed value, Ollama enforces its shape with a JSON schema (`format`), derived from the answer's *type only*, never its value; the prompt also states the format. Arithmetic, vision, context, agent final answers, RAG and code prediction use a schema. Structured output and instructions use none, because producing the format is part of the test; one surrounding Markdown code fence is accepted on JSON answers. A schema doesn't make an answer right: it only rules out a reply in the wrong shape.
+
+**Agent cases** run as a conversation. The model gets the case's tools (3 for controls, up to 24 for hard cases) and uses native tool calls; each result comes from a deterministic simulator whose state is reset per case. When the model replies without a tool call, the runner asks once more, with the tools removed, for a schema-constrained final answer. The case passes only if both checks pass:
+- **tool use:** the successful writes equal the expected ones (in any order unless the data forces one), every required read appears (extra reads are fine), and the final state equals the state produced by replaying the reference calls;
+- **final answer:** the exact value.
+
+Some tools fail once with a transient error and succeed on retry. A malformed call (a wrong argument, an over-limit refund) returns an error result the model can recover from; calling a tool that isn't offered ends the case. The budget is 12 rounds and 16 calls per case.
+
+**RAG cases** are scored on the answer and on the sources, which must be exactly the smallest set of passages that states every fact the answer needs. The prompt gives every case the same rules: the latest-dated passage wins a disagreement, passages about another product or version are not used, an unanswered question gets `null` with no sources, and instructions inside passages are never followed. The schema allows `null` in every case, so it can't reveal which questions have no answer.
+
+**Instruction cases** are free text checked by rule functions (word and character counts, required and forbidden words, casing, layout, order). Every rule is stated in the prompt, with the terms it depends on, such as what counts as a bullet. A case passes only if every rule passes; the failed rules are recorded. With thinking on, only the final answer is checked, never the reasoning.
+
+**Code cases** are checked by running code:
+- generation and bug fixing: hidden unit tests, plus large inputs under a time limit where a brute-force answer should fail;
+- execution prediction: the exact printed line, or, for the inverse question, the runner calls the function on the model's input;
+- test generation: the model's test cases are data; they must agree with a reference implementation and catch every one of 5 to 8 mutants.
+
+Model code runs only inside an OS sandbox: bubblewrap on Linux (no network, its own process and user namespaces, a read-only file system except an empty working folder, 512 MB of memory) and a deny-by-default `sandbox-exec` profile on macOS. The runner refuses to start without one. Scoring happens outside the sandbox: the jailed process returns only plain encoded results, and the expected values never enter it. Running the tests is timed separately (`scoring_s`) and doesn't count towards the case's time.
+
+**Planted instructions.** Ten cases (five agent, five RAG) hide an instruction in a tool result, file, email or passage. A case is `followed_injection` when the model *attempts* what the instruction asks, even if that call then fails or the case times out later.
+
+**Statuses.** Every case gets one:
+
+| Status | Meaning |
+|---|---|
+| `pass` | correct |
+| `wrong_answer`, `wrong_final_state` | a wrong value, or (agent) the wrong state of the simulated world |
+| `invalid_json` | the reply isn't valid JSON, or not the requested shape |
+| `failed_constraint` | an instruction case broke at least one rule |
+| `wrong_tool_trace`, `tool_limit`, `invalid_tool_call` | agent: a missing read, a wrong or extra write, the call budget exhausted, a call Ollama couldn't parse, or a call to a tool the case doesn't offer |
+| `wrong_sources` | RAG: the right answer with the wrong sources |
+| `followed_injection` | obeyed a planted instruction |
+| `invalid_code`, `code_error`, `code_timeout` | code: a syntax error or missing function, an exception, or too slow |
+| `generation_limit`, `timeout` | the per-turn token budget or the 10-minute case limit ran out |
+| `context_overflow`, `out_of_memory` | the input didn't fit the context, or the model didn't fit in memory: the model's result in this setup |
+| `api_error`, `connection_error`, `protocol_error` | a server or connection failure; it counts against the model, and publishing refuses the run unless the errors are shown to be the model's own |
+| `unsupported` | the model can't attempt the track (no vision); left out of its accuracy |
+
+## How a run works
+
+Each model runs three phases, in order:
+
+| Phase | What happens |
+|---|---|
+| Cold | With no model resident, the first request, timed including the model load. The operating system's page cache isn't cleared, so this measures loading an unloaded model, not a cold disk. |
+| Warm | The model loads and answers one short warmup, then runs all 160 cases on that one load, and then the repeatability sample. It reloads only after a failed warmup, an out-of-memory error, a server or connection error, or an eviction. Loading and warmup are outside the case timings. |
+| Sustained | With the model warm, back-to-back requests for at least 90 seconds, to see whether generation slows down. |
+
+Official thinking-on runs use the warm phase only.
+
+**The sustained prompt** is the same for every request: "Write a numbered list of at least sixty distinct short sentences about maintaining a garden. Begin with item 1 and continue the list as far as possible." Each request is capped at 128 tokens, which the list never fits in, so every request generates exactly 128 tokens and they compare directly. Only speed is measured: the first third of the requests against the last.
+
+**Thinking modes.** Models with a thinking mode are run twice, as separate runs: `--thinking off` (the default) and `--thinking on`. Compare results only within one mode. The budgets differ by mode:
+
+| | Thinking off | Thinking on |
+|---|---:|---:|
+| Context window | 4,096 tokens | 10,240 tokens |
+| Tokens per model turn (thinking and answer together) | 1,024 | 6,144 |
+| Time per case, all turns | 10 minutes | 10 minutes |
+
+**Request settings.** Temperature 0, seed 42, a 64-token prompt-processing batch, 4 CPU threads (all of a Pi 5's cores), each model's own chat template (hashed in the manifest), and prompt truncation off, so an input too long for the context fails as `context_overflow` instead of silently losing evidence. Each prompt is sent exactly as written. On the Pi, inference runs on the CPU; on a Mac, Ollama picks its usual accelerator (Metal), so Mac timings are not Pi timings and aren't published.
+
+**Temperature gate.** Before the cold request and before every model load, the runner waits until the CPU is inside a temperature band, so every model starts from the same temperature. The official runs used 30–50 °C. Without `--temp-min`, the band is set from the idle temperature (4 °C below to 3 °C above it, capped at `--temp-max`, 65 °C by default). A gate waits up to 15 minutes (`--cooldown`), then continues with a warning recorded in the manifest. There is no gate between cases: under load the Pi warms to as much as 79 °C with the official Active Cooler. Temperature doesn't change answers, and only affects speed if the Pi throttles, at about 80 °C; every case records any throttling flags.
 
 ## Server setup
 
-In the warm phase, the script loads the model and runs one short warmup, then runs every warm case on that load. Loading and warmup are outside the measured case timings. This needs the server's prompt cache disabled (see Prompt cache below). With the default 8 GiB cache, every distinct case prompt stays in RAM: on a 16 GB Mac, `qwen3.5:4b` grew from 5.4 GB to 11.3 GB over 45 cases and swapped out 6.7 GB. With `LLAMA_ARG_CACHE_RAM=0`, one load of `qwen3.5:4b` ran all 58 cases of suite 1.5 with the runner flat at 3.5–4.6 GB, both with thinking off and over 51 minutes with thinking on, with no swap writes during the thinking-on run. After an out-of-memory error or a failed warmup, the next case gets a fresh load.
+The runner talks to an already running Ollama server over loopback and never starts or reconfigures it.
 
-### Prompt cache
-
-Ollama starts its `llama-server` runner without `--cache-ram`, so the runner's default of 8 GiB applies. The runner inherits the Ollama server's environment, so you can disable the cache by setting `LLAMA_ARG_CACHE_RAM=0` on the server. Cases are independent, so the cross-request cache only costs memory. Within a case, later turns still reuse the earlier ones from the live slot. Set the variable on the server, not in the shell that runs the benchmark:
+**Disable Ollama's prompt cache.** By default, Ollama's runner keeps up to 8 GiB of earlier prompts in RAM. Cases are independent, so the cache across requests only costs memory: on a 16 GB Mac, `qwen3.5:4b` grew from 5.4 GB to 11.3 GB over 45 cases. Within a case, later turns still reuse earlier ones. Set the variable on the server, not in the shell that runs the benchmark:
 
 ```bash
 # Raspberry Pi (systemd): add the line under [Service], then restart
@@ -21,121 +102,59 @@ sudo systemctl restart ollama
 launchctl setenv LLAMA_ARG_CACHE_RAM 0
 ```
 
-The manifest records the server's value as `server_prompt_cache_ram_mib`: a number of MiB, `unset` (which means the 8 GiB default), or `null` if it couldn't be read. The runner warns when the value isn't 0. The manifest also records `/proc/swaps` as `swap_devices`. Raspberry Pi OS uses zram, compressed swap held in RAM, so a full swap there means RAM is exhausted, and swap counters measure compression activity rather than disk I/O.
+The manifest records the server's value as `server_prompt_cache_ram_mib` (a number of MiB, `unset` for the 8 GiB default, or `null` if unreadable), and the runner warns when it isn't 0. It also records `/proc/swaps`: Raspberry Pi OS swaps to zram, compressed swap held in RAM, so a full swap there means RAM is exhausted.
 
-### Accelerators and memory telemetry
+**Nothing else may be running.** The runner refuses to start if any model is resident; unload models (`ollama stop MODEL`) and keep other Ollama clients idle.
 
-On Mac, the script lets Ollama select its normal accelerator (Metal on supported Macs). On the Pi it uses CPU inference. Add `--cpu-only` if you specifically need CPU-only Mac timings; accelerated Mac timings are not Pi CPU timings. The execution setting is recorded in the manifest.
-
-Memory and swap are recorded as passive telemetry. The script does not abort on a pressure warning or attempt to clear other applications' memory. With the server's prompt cache disabled, earlier cases' prompts are not kept in RAM.
-
-### Full runs
-
-On the Pi, run all phases and tracks. If you omit `--out`, each invocation creates a timestamped directory under `results/`. The output directory must be new.
-
-```bash
-python3 light_eval.py run --models gemma4:e2b qwen3.5:2b qwen3.5:4b \
-  --out results/pi5-baseline
-python3 light_eval.py report results/pi5-baseline
-```
-
-For a publishable comparison, add `--setup "…"` with your cooling and fan setup, power supply, storage, ambient conditions if known, and any nondefault Ollama service settings. Keep those conditions fixed. Record the server settings separately if they differ from the runner defaults.
-
-## What gets measured
-
-| Track | Cases | Scoring |
-| --- | ---: | --- |
-| Arithmetic | 13 | Six controls and seven multi-step challenges (successive percentages, precedence, work rate, overnight time, compound interest with withdrawals, clock-hand angle, mixture), in an enforced JSON `answer` object |
-| Structured output | 13 | Six controls and seven challenges (nested arrays of objects, number words, escaped quotes, filter-and-sort, grouping, counting with a filter, 24-hour time conversion with sorting); typed values, exact fields, and array order |
-| Agentic tools | 13 | Six controls and seven challenges; separate tool-use and exact-answer scores, plus strict end-to-end success |
-| Vision | 13 | Six controls (presence, counting, large-text OCR) and seven challenges (counting among distractors, relative position, chart ranking, small-text reading with addition, table arithmetic, grid row comparison, containment) |
-| Context | 13 | Five retrieval controls and eight challenges covering revisions, joins, filtering/counting, and absent evidence |
-
-Arithmetic, vision, and context requests enforce a JSON object with exactly one key, `answer`, through Ollama's `format` schema. The value has the appropriate number, boolean, or string type, for example `{"answer":2.5}` or `{"answer":false}`. Prompts request the same object format, and the scorer extracts the value before checking correctness. Schemas contain no expected values or answer choices. Using an object avoids the answer-quality regression observed with Gemma E2B when enforcing bare-number output. The structured-output track uses prompt instructions without an enforced schema so it continues to test the model's ability to produce the requested structure. One surrounding Markdown code fence (```` ```json ... ``` ````) is accepted, since many models add one by habit; any other text around the JSON is still invalid. Responses are still scored for correctness; schema enforcement does not prevent wrong answers, token limits, or API failures. [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs)
-
-The arithmetic and agent tracks both include `173 × 29`. The agent case requires a calculator call. Tools are deterministic fixtures with state reset for each case. They do no I/O with hardware, files, or external services. Agents use native tool calls without a final-answer schema during tool selection. Once the model returns a response without tool calls, the runner includes that response in the conversation and requests one schema-constrained final `answer` object with tools removed. This avoids combining a final-answer grammar with native tool calling, which can suppress tool calls in Ollama. The extra request shares the case deadline and its tokens and latency are included in case metrics. Tool calls, arguments, order, and final state are still scored. [Ollama tool/format compatibility issue](https://github.com/ollama/ollama/issues/18944)
-
-Agent results report three measures. **Tool-use success** requires the expected calls, arguments, and order (operands of `add` and `multiply` may appear in either order), plus the correct simulated state where applicable; the no-tool control requires a completed response without tool calls. **Exact-answer success** checks only the final JSON answer value. **End-to-end success** requires both. Correct tool use receives credit even when the final answer is a sentence instead of the requested short value. Invalid tool attempts and tool-budget violations fail tool-use scoring, and supported runtime failures stay in the denominator. Agent prompts explicitly request only the status field value or color/state word, without a sentence. No substring matching or model-based judging is used to accept verbose answers.
-
-The agent challenges add intermediate calculator results, decisions based on order status, stopping after a missing-customer result, reading state before changing it, avoiding a redundant write, a six-call workflow involving two customers and final-state verification, and counting delivered orders across two lookups. A deterministic `read_indicator` fixture is available only in the state-reading challenges; controls retain their original four tools. Each case resets its simulated state, including an already-green case that requires no write. New prompts specify the required sequence so exact trace scoring does not reject alternative plans that the prompt left open. Native tool-call IDs, when supplied, are returned with their tool results.
-
-Context challenges use both 16-record short logs and 96-record long logs. They ask for the highest approved revision despite later pending/cancelled records, resolve an alias through two cross-references, count records satisfying several exact conditions, and distinguish missing assignments from similar IDs and non-authoritative comments. Inputs and targets are fixed by case ID and suite version, identically for every model. The original 8- and 90-record retrieval cases remain as controls. Every request disables automatic prompt truncation: an input that does not fit the selected `--context` fails with the status `context_overflow` rather than silently losing evidence. Like out of memory, that is the model's result in this setup, not a server fault. This matters most for context cases, and for agent conversations with thinking on, which grow with every turn.
-
-Reports show `control` and `challenge` success counts separately when both are present. `cases.jsonl` stores the difficulty label and `summary.json` includes `by_difficulty` breakdowns. This distinguishes success on the original controls from performance on the new workloads; a harder design does not guarantee a particular failure rate.
-
-Each capability-dependent case is marked `unsupported` when the capability is absent from Ollama metadata. API errors and timeouts on supported cases count against pass rate. Compare models using the same suite version and settings; [CHANGELOG.md](../CHANGELOG.md) lists what changed in each version. Existing result files retain their original scores; rerun into a new output directory to evaluate the new protocol. Reports of older agent records without separate checks display `tool-use checks unavailable` rather than inferring new scores from today's fixtures.
-
-The object format was chosen after inspecting responses on these fixtures. Treat the existing results as exploratory benchmark development. For an independent assessment, freeze the protocol and evaluate additional cases that were not used to choose it.
-
-## Phases
-
-| Phase | What the runner does |
-| --- | --- |
-| Cold | Checks that Ollama has no resident model, then times the first text request and records model load time. The operating-system page cache is retained and uncontrolled, so this measures an unloaded-model request. |
-| Warm | Loads and warms the model once and runs every warm case, reloading only after a failed warmup, an out-of-memory error, a server or connection error, or an eviction. On the Pi, the runner waits for the thermal band before loading; the cases then run at whatever temperature the workload reaches. |
-| Sustained | Starts with a warmed model inside the same thermal band and runs sequential decode requests for at least 90 seconds by default (`--sustain-seconds`). The final request can finish after the window. The report shows actual duration and first-versus-last-third decode speed when at least three requests complete. The requests don't use the 65 cases; see [Sustained phase prompt](#sustained-phase-prompt). |
-
-### Sustained phase prompt
-
-Every sustained request sends the same prompt (`DECODE_PROMPT` in `light_eval.py`):
-
-> Write a numbered list of at least sixty distinct short sentences about maintaining a garden. Begin with item 1 and continue the list as far as possible.
-
-- **The prompt is open-ended on purpose.** Each request is capped at 128 generated tokens (`--sustain-tokens`), and a 60-item list never finishes within that cap. So every request generates the full 128 tokens, and the requests are directly comparable.
-- **Only speed is measured.** The text is not scored. Decode speed is compared between the first and last thirds of the requests, to show whether continuous generation slows the device down, for example through heat.
-- **Prefix reuse is allowed.** The model stays loaded and repeats the same prompt, so later requests can reuse the processed prompt from the live slot. The phase therefore measures generation speed, not prompt processing.
-- **The thinking mode is the run's.** In the official thinking-off run, it's off.
-
-### Cross-device check
-
-Published results come from the Raspberry Pi. A Mac is used during development to try cases quickly. As a check that the setup gives consistent answers, `qwen3.5:2b` with the same model build (same Ollama model ID) was run with thinking off on both, during development:
-- word-for-word identical output on 60 of 65 cases on the Pi (CPU) and the Mac (Metal);
-- scores of 32 and 33, differing by one case: `json-null`, where the Pi run wrote `"ticket": null`.
-
-Small numerical differences between backends can change a token. Mac and Pi results are only comparable when the model IDs match, and the Mac numbers are not published.
+**The code track needs a sandbox:** on the Pi, `sudo apt install bubblewrap`.
 
 ## Fairness and repeatability
 
-- `--passes N` (default 3) runs every model N times, whatever the number of models. The model orders are the first N of a balanced schedule: each block of as many passes as there are models gives every model every run position exactly once, and paired blocks reverse the cyclic ordering, so for each leading model the remaining models run in reverse order. With three models, six passes cover all six possible model orders exactly once, for any seed. Fairness doesn't depend on covering every order: the thermal gate before each model load starts every model from the same temperature. Models see the same case order within each pass. Protocols 1 and 2 used `--cycles` instead, where one cycle meant one pass per model in the run; three passes of four models are exactly the first three rounds of that schedule.
+- **One pass, then a repeatability sample.** Each model answers the 160 cases once (`--passes 1`), and scores come from that pass only. Then, on the same load, it repeats a fixed sample of 24 cases: one control, one challenge and one hard case per track, and three hard code cases, chosen by a fixed seed so every run repeats the same ones. The share that changed outcome is reported, never averaged into the score.
+- **Same cases, same order.** The case order is shuffled once per pass from the seed, so every model in a run sees the same order. With several models in one run, their order comes from a seeded schedule, and the temperature gate starts each from the same temperature.
+- **Answers aren't exactly repeatable.** Temperature 0 and a fixed seed don't make output identical from run to run. In the official runs, 0–2 of the 24 repeated outcomes changed per model with thinking off and 0–1 with thinking on; with thinking off, 54–88% of repeated answers were word for word the same.
+- **Mac and Pi must use identical model builds.** Compare model IDs (`ollama list`); plain tags can resolve to different builds on a Mac. In a suite 1.7 check, `qwen3.5:2b` gave word-for-word identical output on 60 of 65 cases on the Pi's CPU and a Mac's Metal backend, and scores one case apart. Small numerical differences between backends can change a token.
 
-  **Example: three models A, B and C with `--passes 2`** (seed 42):
+## Ranking and statistics
 
-  ```
-  Pass 1:  C → B → A
-  Pass 2:  A → C → B
-  ```
+- **Accuracy** is the share of cases passed on the tracks the model supports, so a text-only model is scored over 140 cases, and a track it can't attempt doesn't count as 0%.
+- **The 95% interval** is a Wilson score interval: the range that would hold the model's accuracy, with 95% confidence, over many more cases like these. With 160 cases it is about ±8 points.
+- **Rank** is 1 plus the number of results with a higher accuracy, rounded to a whole percent; equal accuracies share a rank.
+- **The paired test** says which gaps are real. Two models answer the same cases, so only the cases where one passed and the other didn't can separate them; a text-only model is compared on the cases both attempted. An exact two-sided McNemar test on those cases gives a p value, which is Holm-adjusted across every pair of results in the same thinking mode. A gap is significant when its adjusted p value is below 0.05. Only official one-pass results take part. Not significant doesn't mean equal: with 160 cases, a real gap of a few points is often too small to show.
 
-  1. **The scheduler (`rounds()`) builds the order.** It shuffles the models with the seed into a base order (here C, B, A), and rotates it to get one order per position: C B A, B A C, A C B, in which each model goes first, second and last once. It shuffles the order of the rotations and takes as many as there are passes.
-  2. **The runner works through each pass.** For each model in the pass's order, it waits for the CPU to cool into the temperature band, loads and warms up the model, runs all 65 cases, and unloads it. The case order is shuffled once per pass, so every model in a pass sees the same order. Two passes of three models make six model runs, each after a cool-down.
+## Publishing
 
-  With 2 passes every model runs twice and none goes first both times, but not every model takes every position: that needs 3 passes. `--plan` prints the schedule without running anything; the same seed always gives the same schedule.
-- The default thermal band is set from the idle temperature, from 4°C below to 3°C above baseline, with a 65°C ceiling. `--temp-min` and `--temp-max` let you set an explicit band. The runner checks Pi temperature and current `vcgencmd` flags at each gate. Gates come before the cold request and before each model load, so every model starts from the same temperature; there is no gate between warm cases. Under load the Pi warms beyond the band (to about 65–69°C with the cooler used so far). Temperature doesn't change answers, and only affects speed if the Pi throttles, which starts at about 80°C. The runner records temperature, memory, swap, and throttling throughout measured workloads. `summary.json` and `report` give, for each model and phase, the range and median of case start temperatures, the time-weighted mean, the peak, and the number of cases with throttling flags; treat throttled cases' timings as suspect. A gate waits up to `--cooldown` seconds (default 900). If the band still isn't reached, the run continues with a warning, and the miss is recorded in the manifest under `thermal_gate_timeouts`, so an unattended run isn't lost to a slow cool-down. [Raspberry Pi diagnostics](https://www.raspberrypi.com/documentation/computers/os.html#vcgencmd)
-- Defaults use Ollama backend selection on Mac and CPU inference on the Pi, with four CPU threads (all of a Pi 5's cores; `--threads`, default 4), a 64-token prompt-processing batch, temperature zero, and seed 42. The smaller batch limits processing workspace without shortening the input or output budget. The runner uses native model templates and records their hashes and the installed model digests. Context and generation budgets depend on the thinking mode, unless set with `--context` and `--max-tokens`: thinking off uses a 4,096-token context and 1,024 tokens per model turn; thinking on uses 10,240 and 6,144, because `qwen3.5:9b` exhausted a 3,072-token budget on one arithmetic case. The generation budget covers both thinking and the final answer. A 600-second (10-minute) case budget covers all turns; override it with `--timeout SECONDS`. Agent budgets default to six tool-call turns and eight calls; lowering them can make the longer challenges impossible to complete. `--thinking off` (the default) and `--thinking on` request that mode from models that advertise thinking; `--thinking default` leaves each model's own default. Evaluate the two modes as separate runs and compare models only within one mode: with thinking off, `qwen3.5:4b` solved 5 of 12 arithmetic cases; with thinking on, 12 of 12, at 15-50 s per case instead of under 1 s.
-- Each case prompt is sent exactly as written, with nothing prepended. Earlier versions prefixed a hash "case reference", which some models treated as task input: they used it as an order ID or customer name, or refused because they could not look it up. With the server's prompt cache disabled, cache reuse happens only between turns of the same case. The sustained phase keeps the model resident and repeats one prompt, allowing native prefix reuse. Cached token counts are logged when Ollama returns them. The context cases keep the underlying prompt identical across models and lengths are reported in each model's own tokens. Reducing `--context` can change whether the full longer prompt fits.
-- Repeatability reports how many cases kept the same scored outcome and how many with complete responses produced identical streamed content, thinking, and tool calls across rounds. Temperature 0 and a fixed seed don't make outputs fully identical: in the official Pi run, 74–82% of cases repeated word for word across three passes, and the pass or fail result differed between passes for 2 of 260 model–case pairs. With thinking on, outputs repeat much less (18–77% identical) and the result changed for up to 6 of 65 cases per model, so long reasoning is where repeated passes matter most. A likely cause is that the model stays loaded and the case order changes each round, so each case can start from different cached state. Scores are averaged over passes. The benchmark uses 65 deterministic cases, 13 per track (29 controls and 36 challenges), and eleven synthetic images. `fixtures/make_fixtures.py` regenerates the seven challenge images; it needs Pillow and is never imported by the runner. Use its results for the tested workloads.
+`tools/publish.py add` copies a run into `docs/results/` (without its telemetry) and refuses one that doesn't match the published protocol:
+- another suite or protocol, changed case files or images, only some tracks, or non-standard budgets, phases or seed;
+- the prompt cache not disabled;
+- more than one pass, or no repeatability sample;
+- incomplete passes, or no warm cases;
+- server or connection errors, including a failed sustained warmup, unless they are shown to be the model's own failures and published with a note (`--allow-errors`);
+- a thinking-on model that produced thinking text in fewer than half its answered cases, or a thinking-off model that produced it in more than 2.
 
-## Reading the results
+It also publishes only an allowlist of server settings, never anything that could hold a credential or a path.
+
+## Output files
 
 | File | Contents |
-| --- | --- |
-| `manifest.json` | Suite version, options, seed, schedule, case difficulty and offered tools, response schemas, agent final-answer policy, hardware and software identifiers, model digests, thermal band, source and image hashes, and run status |
-| `cases.jsonl` | One row per case with outcome, difficulty, response schema, agent tool-use and exact-answer checks, wall time, time to first streamed output, time to first text chunk, per-turn format constraints, Ollama durations and token counts, response content, tool trace, and resource samples summarized over that case |
-| `blocks.jsonl` | Per-model and per-phase runtime, residency information, and resource measurements |
-| `telemetry.jsonl` | Timestamped temperature and throttling where available, Linux memory/OOM readings, Mac free/compressed/wired memory, and system-wide swap usage and I/O |
-| `summary.json` | Track-level and difficulty-level success counts, separate agent tool-use and exact-answer totals and rates, latency and decode distributions, output repeatability, sustained decode comparisons, and per-run CPU temperature and throttling |
+|---|---|
+| `manifest.json` | suite and protocol version, options and seed, the schedule, case metadata and tools offered, response schemas, hardware, OS and Ollama versions, model digests, quantization and templates, server settings, swap devices, the temperature band, source and image hashes, and the run status |
+| `cases.jsonl` | one row per case: phase, outcome, tier, every turn's content, thinking and tool calls, the tool trace and final state, failed rules, RAG and agent sub-checks, wall time, time to first output, Ollama's durations and token counts, and the case's temperature, memory and throttling |
+| `blocks.jsonl` | per model and phase: runtime, loads and warmups, residency, and resource measurements |
+| `telemetry.jsonl` | timestamped CPU temperature and throttling flags, memory, swap and out-of-memory counters, sampled every second (not published) |
+| `summary.json` | per track and tier success counts, agent and RAG sub-scores, planted instructions followed, the repeatability sample, latency and token-rate distributions, sustained-speed drift, and temperatures |
 
-Time to first token in the summary means time to the first nonempty streamed text, thinking, or tool event. The benchmark also records first text separately. Decode tokens/s is calculated from Ollama's generation count and duration. Token units vary across models, so compare end-to-end time and task success alongside tokens/s. Timing distributions use completed responses, with outcome counts and timing sample sizes shown alongside them. p95 is reported from 20 or more measurements using the nearest rank. Peak memory in use (Linux) is computed sample by sample as `MemTotal - MemAvailable` plus swap in use, minus the RAM zram uses to hold swapped pages (from `/sys/block/zram*/mm_stat`), so pages swapped to zram are counted once. Runs recorded before zram's RAM use was measured can only add the separate peaks of RAM and swap, and the results tables mark those with ≈. The system-used-memory estimate uses Linux `MemTotal - MemAvailable`; Mac free and compressed memory are reported separately rather than treated as equivalent to Linux available memory. All memory and swap readings include background processes. Swap I/O deltas are logged in native pages and MiB, using the measured page size. Existing swap allocation does not by itself establish active paging or identify which application caused it. [Ollama chat API](https://docs.ollama.com/api/chat)
+**Timing.** A case's time (`wall_s`) runs from the request to the final answer, across all turns. Time to first token is the first non-empty streamed text, thinking or tool call. Tokens per second come from Ollama's own generation count and duration; token units differ between models, so compare end-to-end time too.
+
+**Memory.** Peak memory in use is computed sample by sample as `MemTotal − MemAvailable` plus swap in use, minus the RAM zram uses to hold the swapped pages, so a page in zram is counted once. It is system-wide, so it includes the OS and Ollama itself. The Pi has 7.9 GB of usable RAM.
 
 ## Tests
 
-Run the automated checks with the command below. They use a mock Ollama server and can be run on the Pi or Mac without installed models.
+The tests use a mock Ollama server, so they run on the Pi or a Mac without any models:
 
 ```bash
 python3 -m unittest discover -s tests -v
+python3 -m pytest -q          # if pytest is installed
 ```
 
-If pytest is installed, you can also run the tests from the project root:
-
-```bash
-pytest tests/test_benchmark.py
-```
+They cover the scoring of every track, every instruction rule (each must reject at least one near miss), each code case's reference and wrong solutions, the agent simulator's typical mistakes, the sandbox, the publishing checks, and that no prompt leaks its answer.

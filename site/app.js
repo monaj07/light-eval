@@ -677,6 +677,10 @@ function bindTabs() {
 
 function pageThinking() {
   const list = primary();
+  // Thinking can cost accuracy as well as add it (qwen3.5:4b loses points to the time limit).
+  const gain = (r) => Math.round(r.on.accuracy - r.off.accuracy);
+  const gainText = (r) => (gain(r) > 0 ? `+${gain(r)}` : gain(r) < 0 ? `−${-gain(r)}` : "0");
+  const gainClass = (r) => (gain(r) > 0 ? "delta-pos" : gain(r) < 0 ? "delta-neg" : "");
   const byModel = {};
   for (const e of list) (byModel[`${e.model}|${e.quantization}`] ||= { name: e.name, model: e.model })[e.thinking] = e;
   const rows = Object.values(byModel).sort((a, b) => Math.max(b.on?.accuracy ?? 0, b.off?.accuracy ?? 0) - Math.max(a.on?.accuracy ?? 0, a.off?.accuracy ?? 0));
@@ -687,7 +691,7 @@ function pageThinking() {
     ${both.sort((a, b) => (b.on.accuracy - b.off.accuracy) - (a.on.accuracy - a.off.accuracy)).map((r) => `<tr>
       <td><div class="model-cell">${logo(r.model)}<a href="#/model/${esc(r.off.model_slug)}">${esc(r.name)}</a></div></td>
       <td class="num">${pct(r.off.accuracy)} → <b>${pct(r.on.accuracy)}</b></td>
-      <td class="num delta-pos">+${Math.round(r.on.accuracy - r.off.accuracy)} pts</td>
+      <td class="num ${gainClass(r)}">${gainText(r)} pts</td>
       <td class="num">${dur(r.off.median_s)} → ${dur(r.on.median_s)}</td>
       <td class="num">${(r.on.median_s / r.off.median_s).toFixed(1)}×</td>
       <td class="num">${r.off.answer_tokens == null ? "—" : Math.round(r.off.answer_tokens)} → ${r.on.answer_tokens == null ? "—" : Math.round(r.on.answer_tokens)} tokens</td></tr>`).join("")}</tbody></table></div>`;
@@ -706,7 +710,7 @@ function pageThinking() {
     ${missing ? `<section class="section"><h2>No thinking-on result</h2><ul>${missing}</ul></section>` : ""}`;
   addChart(document.getElementById("db-acc"), (el) => dumbbell(el, rows, "accuracy",
     { min: 0, max: 100, ticks: [0, 25, 50, 75, 100], tick: (v) => `${v}%`, title: "Accuracy, thinking off and on",
-      fmt: (r) => (r.off && r.on ? `+${Math.round(r.on.accuracy - r.off.accuracy)}` : "") }));
+      fmt: (r) => (r.off && r.on ? gainText(r) : "") }));
   addChart(document.getElementById("db-time"), (el) => dumbbell(el, rows, "median_s",
     { log: true, min: lo, max: hi, ticks: logTicks(lo, hi).filter((t) => [1, 3, 10, 30, 60, 180, 600, 1800].includes(t)), tick: tickLabel, title: "Time per case, thinking off and on",
       fmt: (r) => (r.off && r.on ? `${(r.on.median_s / r.off.median_s).toFixed(0)}×` : "") }));

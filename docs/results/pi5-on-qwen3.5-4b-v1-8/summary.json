@@ -1,0 +1,1581 @@
+{
+  "groups": [
+    {
+      "agent_metrics": {
+        "final_answer_pass_rate": 0.6666666666666666,
+        "final_answer_passed": 2,
+        "n": 3,
+        "tool_use_pass_rate": 1.0,
+        "tool_use_passed": 3
+      },
+      "by_difficulty": {
+        "challenge": {
+          "n": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "pass_rate": 1.0,
+          "passed": 1,
+          "supported": 1
+        },
+        "control": {
+          "n": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "pass_rate": 1.0,
+          "passed": 1,
+          "supported": 1
+        },
+        "hard": {
+          "n": 1,
+          "outcomes": {
+            "timeout": 1
+          },
+          "pass_rate": 0.0,
+          "passed": 0,
+          "supported": 1
+        }
+      },
+      "cached_prompt_tokens": {
+        "max": 1375.0,
+        "median": 644.5,
+        "min": 1.0,
+        "n": 10,
+        "p95": null
+      },
+      "cases_with_throttling_flags": 0,
+      "decode_tok_s": {
+        "max": 3.4143328833358333,
+        "median": 3.3335551552957385,
+        "min": 3.071290057401603,
+        "n": 10,
+        "p95": null
+      },
+      "generated_tokens": {
+        "max": 1363,
+        "median": 1262.5,
+        "min": 1162,
+        "n": 2,
+        "p95": null
+      },
+      "load_s": {
+        "max": 0.007741492,
+        "median": 0.0019864235,
+        "min": 0.00179124,
+        "n": 10,
+        "p95": null
+      },
+      "model": "qwen3.5:4b",
+      "n": 3,
+      "outcomes": {
+        "pass": 2,
+        "timeout": 1
+      },
+      "pass_rate": null,
+      "peak_system_used_estimate_kib": 6348768,
+      "phase": "repeat",
+      "prefill_s": {
+        "max": 30.831702,
+        "median": 8.1105015,
+        "min": 1.784428,
+        "n": 10,
+        "p95": null
+      },
+      "prompt_tokens": {
+        "max": 1426.0,
+        "median": 713.0,
+        "min": 303.0,
+        "n": 10,
+        "p95": null
+      },
+      "track": "agent",
+      "ttft_s": {
+        "max": 22.226457190001383,
+        "median": 21.496435806999216,
+        "min": 20.76641442399705,
+        "n": 2,
+        "p95": null
+      },
+      "wall_s": {
+        "max": 497.3639880809933,
+        "median": 442.0031691939803,
+        "min": 386.6423503069673,
+        "n": 2,
+        "p95": null
+      }
+    },
+    {
+      "by_difficulty": {
+        "challenge": {
+          "n": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "pass_rate": 1.0,
+          "passed": 1,
+          "supported": 1
+        },
+        "control": {
+          "n": 1,
+          "outcomes": {
+            "timeout": 1
+          },
+          "pass_rate": 0.0,
+          "passed": 0,
+          "supported": 1
+        },
+        "hard": {
+          "n": 1,
+          "outcomes": {
+            "timeout": 1
+          },
+          "pass_rate": 0.0,
+          "passed": 0,
+          "supported": 1
+        }
+      },
+      "cached_prompt_tokens": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 1,
+        "p95": null
+      },
+      "cases_with_throttling_flags": 0,
+      "decode_tok_s": {
+        "max": 3.4117370514864924,
+        "median": 3.4117370514864924,
+        "min": 3.4117370514864924,
+        "n": 1,
+        "p95": null
+      },
+      "generated_tokens": {
+        "max": 648,
+        "median": 648,
+        "min": 648,
+        "n": 1,
+        "p95": null
+      },
+      "load_s": {
+        "max": 0.005646463,
+        "median": 0.005646463,
+        "min": 0.005646463,
+        "n": 1,
+        "p95": null
+      },
+      "model": "qwen3.5:4b",
+      "n": 3,
+      "outcomes": {
+        "pass": 1,
+        "timeout": 2
+      },
+      "pass_rate": null,
+      "peak_system_used_estimate_kib": 5879792,
+      "phase": "repeat",
+      "prefill_s": {
+        "max": 2.461143,
+        "median": 2.461143,
+        "min": 2.461143,
+        "n": 1,
+        "p95": null
+      },
+      "prompt_tokens": {
+        "max": 57.0,
+        "median": 57.0,
+        "min": 57.0,
+        "n": 1,
+        "p95": null
+      },
+      "track": "arithmetic",
+      "ttft_s": {
+        "max": 2.527774504967965,
+        "median": 2.527774504967965,
+        "min": 2.527774504967965,
+        "n": 1,
+        "p95": null
+      },
+      "wall_s": {
+        "max": 192.45819584000856,
+        "median": 192.45819584000856,
+        "min": 192.45819584000856,
+        "n": 1,
+        "p95": null
+      }
+    },
+    {
+      "by_difficulty": {
+        "hard": {
+          "n": 3,
+          "outcomes": {
+            "timeout": 3
+          },
+          "pass_rate": 0.0,
+          "passed": 0,
+          "supported": 3
+        }
+      },
+      "cached_prompt_tokens": null,
+      "cases_with_throttling_flags": 0,
+      "decode_tok_s": null,
+      "generated_tokens": null,
+      "load_s": null,
+      "model": "qwen3.5:4b",
+      "n": 3,
+      "outcomes": {
+        "timeout": 3
+      },
+      "pass_rate": null,
+      "peak_system_used_estimate_kib": 5865744,
+      "phase": "repeat",
+      "prefill_s": null,
+      "prompt_tokens": null,
+      "track": "code",
+      "ttft_s": null,
+      "wall_s": null
+    },
+    {
+      "by_difficulty": {
+        "challenge": {
+          "n": 1,
+          "outcomes": {
+            "timeout": 1
+          },
+          "pass_rate": 0.0,
+          "passed": 0,
+          "supported": 1
+        },
+        "control": {
+          "n": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "pass_rate": 1.0,
+          "passed": 1,
+          "supported": 1
+        },
+        "hard": {
+          "n": 1,
+          "outcomes": {
+            "timeout": 1
+          },
+          "pass_rate": 0.0,
+          "passed": 0,
+          "supported": 1
+        }
+      },
+      "cached_prompt_tokens": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 1,
+        "p95": null
+      },
+      "cases_with_throttling_flags": 0,
+      "decode_tok_s": {
+        "max": 3.3121921129238303,
+        "median": 3.3121921129238303,
+        "min": 3.3121921129238303,
+        "n": 1,
+        "p95": null
+      },
+      "generated_tokens": {
+        "max": 825,
+        "median": 825,
+        "min": 825,
+        "n": 1,
+        "p95": null
+      },
+      "load_s": {
+        "max": 0.002005146,
+        "median": 0.002005146,
+        "min": 0.002005146,
+        "n": 1,
+        "p95": null
+      },
+      "model": "qwen3.5:4b",
+      "n": 3,
+      "outcomes": {
+        "pass": 1,
+        "timeout": 2
+      },
+      "pass_rate": null,
+      "peak_system_used_estimate_kib": 5884208,
+      "phase": "repeat",
+      "prefill_s": {
+        "max": 15.021916,
+        "median": 15.021916,
+        "min": 15.021916,
+        "n": 1,
+        "p95": null
+      },
+      "prompt_tokens": {
+        "max": 359.0,
+        "median": 359.0,
+        "min": 359.0,
+        "n": 1,
+        "p95": null
+      },
+      "track": "context",
+      "ttft_s": {
+        "max": 15.028606734005734,
+        "median": 15.028606734005734,
+        "min": 15.028606734005734,
+        "n": 1,
+        "p95": null
+      },
+      "wall_s": {
+        "max": 264.1091481189942,
+        "median": 264.1091481189942,
+        "min": 264.1091481189942,
+        "n": 1,
+        "p95": null
+      }
+    },
+    {
+      "by_difficulty": {
+        "challenge": {
+          "n": 1,
+          "outcomes": {
+            "timeout": 1
+          },
+          "pass_rate": 0.0,
+          "passed": 0,
+          "supported": 1
+        },
+        "control": {
+          "n": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "pass_rate": 1.0,
+          "passed": 1,
+          "supported": 1
+        },
+        "hard": {
+          "n": 1,
+          "outcomes": {
+            "timeout": 1
+          },
+          "pass_rate": 0.0,
+          "passed": 0,
+          "supported": 1
+        }
+      },
+      "cached_prompt_tokens": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 1,
+        "p95": null
+      },
+      "cases_with_throttling_flags": 0,
+      "decode_tok_s": {
+        "max": 3.416458441438183,
+        "median": 3.416458441438183,
+        "min": 3.416458441438183,
+        "n": 1,
+        "p95": null
+      },
+      "generated_tokens": {
+        "max": 626,
+        "median": 626,
+        "min": 626,
+        "n": 1,
+        "p95": null
+      },
+      "load_s": {
+        "max": 0.004860211,
+        "median": 0.004860211,
+        "min": 0.004860211,
+        "n": 1,
+        "p95": null
+      },
+      "model": "qwen3.5:4b",
+      "n": 3,
+      "outcomes": {
+        "pass": 1,
+        "timeout": 2
+      },
+      "pass_rate": null,
+      "peak_system_used_estimate_kib": 5850160,
+      "phase": "repeat",
+      "prefill_s": {
+        "max": 2.276735,
+        "median": 2.276735,
+        "min": 2.276735,
+        "n": 1,
+        "p95": null
+      },
+      "prompt_tokens": {
+        "max": 48.0,
+        "median": 48.0,
+        "min": 48.0,
+        "n": 1,
+        "p95": null
+      },
+      "track": "instructions",
+      "ttft_s": {
+        "max": 2.5516942859976552,
+        "median": 2.5516942859976552,
+        "min": 2.5516942859976552,
+        "n": 1,
+        "p95": null
+      },
+      "wall_s": {
+        "max": 185.7788014690159,
+        "median": 185.7788014690159,
+        "min": 185.7788014690159,
+        "n": 1,
+        "p95": null
+      }
+    },
+    {
+      "by_difficulty": {
+        "challenge": {
+          "n": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "pass_rate": 1.0,
+          "passed": 1,
+          "supported": 1
+        },
+        "control": {
+          "n": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "pass_rate": 1.0,
+          "passed": 1,
+          "supported": 1
+        },
+        "hard": {
+          "n": 1,
+          "outcomes": {
+            "timeout": 1
+          },
+          "pass_rate": 0.0,
+          "passed": 0,
+          "supported": 1
+        }
+      },
+      "cached_prompt_tokens": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 2,
+        "p95": null
+      },
+      "cases_with_throttling_flags": 0,
+      "decode_tok_s": {
+        "max": 3.247818083930792,
+        "median": 3.213373962223976,
+        "min": 3.17892984051716,
+        "n": 2,
+        "p95": null
+      },
+      "generated_tokens": {
+        "max": 1484,
+        "median": 1312.5,
+        "min": 1141,
+        "n": 2,
+        "p95": null
+      },
+      "load_s": {
+        "max": 0.004400217,
+        "median": 0.003040526,
+        "min": 0.001680835,
+        "n": 2,
+        "p95": null
+      },
+      "model": "qwen3.5:4b",
+      "n": 3,
+      "outcomes": {
+        "pass": 2,
+        "timeout": 1
+      },
+      "pass_rate": null,
+      "peak_system_used_estimate_kib": 5897280,
+      "phase": "repeat",
+      "prefill_s": {
+        "max": 16.310359,
+        "median": 15.684356,
+        "min": 15.058353,
+        "n": 2,
+        "p95": null
+      },
+      "prompt_tokens": {
+        "max": 391.0,
+        "median": 378.5,
+        "min": 366.0,
+        "n": 2,
+        "p95": null
+      },
+      "rag_metrics": null,
+      "track": "rag",
+      "ttft_s": {
+        "max": 16.60494315100368,
+        "median": 15.836373706988525,
+        "min": 15.067804262973368,
+        "n": 2,
+        "p95": null
+      },
+      "wall_s": {
+        "max": 483.43016454501776,
+        "median": 424.9036069815047,
+        "min": 366.37704941799166,
+        "n": 2,
+        "p95": null
+      }
+    },
+    {
+      "by_difficulty": {
+        "challenge": {
+          "n": 1,
+          "outcomes": {
+            "timeout": 1
+          },
+          "pass_rate": 0.0,
+          "passed": 0,
+          "supported": 1
+        },
+        "control": {
+          "n": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "pass_rate": 1.0,
+          "passed": 1,
+          "supported": 1
+        },
+        "hard": {
+          "n": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "pass_rate": 1.0,
+          "passed": 1,
+          "supported": 1
+        }
+      },
+      "cached_prompt_tokens": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 2,
+        "p95": null
+      },
+      "cases_with_throttling_flags": 0,
+      "decode_tok_s": {
+        "max": 3.387648581389348,
+        "median": 3.313636257196139,
+        "min": 3.2396239330029295,
+        "n": 2,
+        "p95": null
+      },
+      "generated_tokens": {
+        "max": 1573,
+        "median": 1230.5,
+        "min": 888,
+        "n": 2,
+        "p95": null
+      },
+      "load_s": {
+        "max": 0.016147076,
+        "median": 0.008865363,
+        "min": 0.00158365,
+        "n": 2,
+        "p95": null
+      },
+      "model": "qwen3.5:4b",
+      "n": 3,
+      "outcomes": {
+        "pass": 2,
+        "timeout": 1
+      },
+      "pass_rate": null,
+      "peak_system_used_estimate_kib": 5879696,
+      "phase": "repeat",
+      "prefill_s": {
+        "max": 6.751043,
+        "median": 4.6932195,
+        "min": 2.635396,
+        "n": 2,
+        "p95": null
+      },
+      "prompt_tokens": {
+        "max": 160.0,
+        "median": 110.5,
+        "min": 61.0,
+        "n": 2,
+        "p95": null
+      },
+      "track": "structured",
+      "ttft_s": {
+        "max": 6.755124216026161,
+        "median": 4.920558565005194,
+        "min": 3.085992913984228,
+        "n": 2,
+        "p95": null
+      },
+      "wall_s": {
+        "max": 492.3067353630322,
+        "median": 378.76114201301243,
+        "min": 265.21554866299266,
+        "n": 2,
+        "p95": null
+      }
+    },
+    {
+      "by_difficulty": {
+        "challenge": {
+          "n": 1,
+          "outcomes": {
+            "wrong_answer": 1
+          },
+          "pass_rate": 0.0,
+          "passed": 0,
+          "supported": 1
+        },
+        "control": {
+          "n": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "pass_rate": 1.0,
+          "passed": 1,
+          "supported": 1
+        },
+        "hard": {
+          "n": 1,
+          "outcomes": {
+            "timeout": 1
+          },
+          "pass_rate": 0.0,
+          "passed": 0,
+          "supported": 1
+        }
+      },
+      "cached_prompt_tokens": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 2,
+        "p95": null
+      },
+      "cases_with_throttling_flags": 0,
+      "decode_tok_s": {
+        "max": 3.2726138078020566,
+        "median": 3.1423768883744225,
+        "min": 3.012139968946789,
+        "n": 2,
+        "p95": null
+      },
+      "generated_tokens": {
+        "max": 1574,
+        "median": 981.0,
+        "min": 388,
+        "n": 2,
+        "p95": null
+      },
+      "load_s": {
+        "max": 0.025996173,
+        "median": 0.0160614355,
+        "min": 0.006126698,
+        "n": 2,
+        "p95": null
+      },
+      "model": "qwen3.5:4b",
+      "n": 3,
+      "outcomes": {
+        "pass": 1,
+        "timeout": 1,
+        "wrong_answer": 1
+      },
+      "pass_rate": null,
+      "peak_system_used_estimate_kib": 5873824,
+      "phase": "repeat",
+      "prefill_s": {
+        "max": 62.374391,
+        "median": 55.842672,
+        "min": 49.310953,
+        "n": 2,
+        "p95": null
+      },
+      "prompt_tokens": {
+        "max": 841.0,
+        "median": 768.5,
+        "min": 696.0,
+        "n": 2,
+        "p95": null
+      },
+      "track": "vision",
+      "ttft_s": {
+        "max": 62.46440059301676,
+        "median": 55.907744836003985,
+        "min": 49.35108907899121,
+        "n": 2,
+        "p95": null
+      },
+      "wall_s": {
+        "max": 585.0175025810022,
+        "median": 376.4649497214996,
+        "min": 167.91239686199697,
+        "n": 2,
+        "p95": null
+      }
+    },
+    {
+      "agent_metrics": {
+        "final_answer_pass_rate": 0.15,
+        "final_answer_passed": 3,
+        "n": 20,
+        "tool_use_pass_rate": 0.7,
+        "tool_use_passed": 14
+      },
+      "by_difficulty": {
+        "challenge": {
+          "n": 7,
+          "outcomes": {
+            "invalid_tool_call": 1,
+            "pass": 1,
+            "timeout": 5
+          },
+          "pass_rate": 0.14285714285714285,
+          "passed": 1,
+          "supported": 7
+        },
+        "control": {
+          "n": 3,
+          "outcomes": {
+            "invalid_tool_call": 2,
+            "pass": 1
+          },
+          "pass_rate": 0.3333333333333333,
+          "passed": 1,
+          "supported": 3
+        },
+        "hard": {
+          "n": 10,
+          "outcomes": {
+            "pass": 1,
+            "timeout": 9
+          },
+          "pass_rate": 0.1,
+          "passed": 1,
+          "supported": 10
+        }
+      },
+      "cached_prompt_tokens": {
+        "max": 2385.0,
+        "median": 617.5,
+        "min": 0.0,
+        "n": 24,
+        "p95": 2240.0
+      },
+      "cases_with_throttling_flags": 0,
+      "decode_tok_s": {
+        "max": 3.44805209537781,
+        "median": 3.36441645815818,
+        "min": 2.812636990489135,
+        "n": 24,
+        "p95": 3.410605449740739
+      },
+      "generated_tokens": {
+        "max": 1221,
+        "median": 478.0,
+        "min": 195,
+        "n": 6,
+        "p95": null
+      },
+      "load_s": {
+        "max": 0.002403032,
+        "median": 0.001930628,
+        "min": 0.001728446,
+        "n": 24,
+        "p95": 0.002160533
+      },
+      "model": "qwen3.5:4b",
+      "n": 20,
+      "outcomes": {
+        "invalid_tool_call": 3,
+        "pass": 3,
+        "timeout": 14
+      },
+      "pass_rate": 0.15,
+      "peak_system_used_estimate_kib": 6567392,
+      "phase": "warm",
+      "prefill_s": {
+        "max": 81.646298,
+        "median": 6.1831534999999995,
+        "min": 1.628537,
+        "n": 24,
+        "p95": 37.463161
+      },
+      "prompt_tokens": {
+        "max": 2407.0,
+        "median": 704.0,
+        "min": 303.0,
+        "n": 24,
+        "p95": 2270.0
+      },
+      "track": "agent",
+      "ttft_s": {
+        "max": 81.83128661100636,
+        "median": 20.292448410502402,
+        "min": 18.709468698012643,
+        "n": 6,
+        "p95": null
+      },
+      "wall_s": {
+        "max": 470.5053090339934,
+        "median": 172.2785724705027,
+        "min": 78.73234865401173,
+        "n": 6,
+        "p95": null
+      }
+    },
+    {
+      "by_difficulty": {
+        "challenge": {
+          "n": 7,
+          "outcomes": {
+            "pass": 6,
+            "timeout": 1
+          },
+          "pass_rate": 0.8571428571428571,
+          "passed": 6,
+          "supported": 7
+        },
+        "control": {
+          "n": 3,
+          "outcomes": {
+            "pass": 2,
+            "timeout": 1
+          },
+          "pass_rate": 0.6666666666666666,
+          "passed": 2,
+          "supported": 3
+        },
+        "hard": {
+          "n": 10,
+          "outcomes": {
+            "pass": 1,
+            "timeout": 9
+          },
+          "pass_rate": 0.1,
+          "passed": 1,
+          "supported": 10
+        }
+      },
+      "cached_prompt_tokens": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 0.0,
+        "n": 9,
+        "p95": null
+      },
+      "cases_with_throttling_flags": 0,
+      "decode_tok_s": {
+        "max": 3.4103110638466885,
+        "median": 3.3411705534453406,
+        "min": 3.2948747200620843,
+        "n": 9,
+        "p95": null
+      },
+      "generated_tokens": {
+        "max": 1417,
+        "median": 1129,
+        "min": 648,
+        "n": 9,
+        "p95": null
+      },
+      "load_s": {
+        "max": 0.011358411,
+        "median": 0.003445944,
+        "min": 0.001682853,
+        "n": 9,
+        "p95": null
+      },
+      "model": "qwen3.5:4b",
+      "n": 20,
+      "outcomes": {
+        "pass": 9,
+        "timeout": 11
+      },
+      "pass_rate": 0.45,
+      "peak_system_used_estimate_kib": 5844704,
+      "phase": "warm",
+      "prefill_s": {
+        "max": 3.223451,
+        "median": 2.986777,
+        "min": 2.329354,
+        "n": 9,
+        "p95": null
+      },
+      "prompt_tokens": {
+        "max": 73.0,
+        "median": 65.0,
+        "min": 51.0,
+        "n": 9,
+        "p95": null
+      },
+      "track": "arithmetic",
+      "ttft_s": {
+        "max": 3.8119558210019022,
+        "median": 3.1721058520197403,
+        "min": 2.511692116037011,
+        "n": 9,
+        "p95": null
+      },
+      "wall_s": {
+        "max": 433.14021464198595,
+        "median": 341.07878124000854,
+        "min": 192.8689503929927,
+        "n": 9,
+        "p95": null
+      }
+    },
+    {
+      "by_difficulty": {
+        "hard": {
+          "n": 20,
+          "outcomes": {
+            "timeout": 19,
+            "wrong_answer": 1
+          },
+          "pass_rate": 0.0,
+          "passed": 0,
+          "supported": 20
+        }
+      },
+      "cached_prompt_tokens": {
+        "max": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "n": 1,
+        "p95": null
+      },
+      "cases_with_throttling_flags": 0,
+      "decode_tok_s": {
+        "max": 3.3302547173364805,
+        "median": 3.3302547173364805,
+        "min": 3.3302547173364805,
+        "n": 1,
+        "p95": null
+      },
+      "generated_tokens": {
+        "max": 1140,
+        "median": 1140,
+        "min": 1140,
+        "n": 1,
+        "p95": null
+      },
+      "load_s": {
+        "max": 0.001829129,
+        "median": 0.001829129,
+        "min": 0.001829129,
+        "n": 1,
+        "p95": null
+      },
+      "model": "qwen3.5:4b",
+      "n": 20,
+      "outcomes": {
+        "timeout": 19,
+        "wrong_answer": 1
+      },
+      "pass_rate": 0.0,
+      "peak_system_used_estimate_kib": 5875696,
+      "phase": "warm",
+      "prefill_s": {
+        "max": 4.830412,
+        "median": 4.830412,
+        "min": 4.830412,
+        "n": 1,
+        "p95": null
+      },
+      "prompt_tokens": {
+        "max": 116.0,
+        "median": 116.0,
+        "min": 116.0,
+        "n": 1,
+        "p95": null
+      },
+      "track": "code",
+      "ttft_s": {
+        "max": 5.040681372018298,
+        "median": 5.040681372018298,
+        "min": 5.040681372018298,
+        "n": 1,
+        "p95": null
+      },
+      "wall_s": {
+        "max": 347.35708434399567,
+        "median": 347.35708434399567,
+        "min": 347.35708434399567,
+        "n": 1,
+        "p95": null
+      }
+    },
+    {
+      "by_difficulty": {
+        "challenge": {
+          "n": 7,
+          "outcomes": {
+            "pass": 1,
+            "timeout": 6
+          },
+          "pass_rate": 0.14285714285714285,
+          "passed": 1,
+          "supported": 7
+        },
+        "control": {
+          "n": 3,
+          "outcomes": {
+            "pass": 3
+          },
+          "pass_rate": 1.0,
+          "passed": 3,
+          "supported": 3
+        },
+        "hard": {
+          "n": 10,
+          "outcomes": {
+            "timeout": 10
+          },
+          "pass_rate": 0.0,
+          "passed": 0,
+          "supported": 10
+        }
+      },
+      "cached_prompt_tokens": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 0.0,
+        "n": 4,
+        "p95": null
+      },
+      "cases_with_throttling_flags": 0,
+      "decode_tok_s": {
+        "max": 3.403408102951026,
+        "median": 3.329427899174866,
+        "min": 2.6503024649670177,
+        "n": 4,
+        "p95": null
+      },
+      "generated_tokens": {
+        "max": 909,
+        "median": 775.5,
+        "min": 477,
+        "n": 4,
+        "p95": null
+      },
+      "load_s": {
+        "max": 0.008122157,
+        "median": 0.0052865740000000005,
+        "min": 0.003646018,
+        "n": 4,
+        "p95": null
+      },
+      "model": "qwen3.5:4b",
+      "n": 20,
+      "outcomes": {
+        "pass": 4,
+        "timeout": 16
+      },
+      "pass_rate": 0.2,
+      "peak_system_used_estimate_kib": 5895760,
+      "phase": "warm",
+      "prefill_s": {
+        "max": 103.234949,
+        "median": 14.323751999999999,
+        "min": 8.954617,
+        "n": 4,
+        "p95": null
+      },
+      "prompt_tokens": {
+        "max": 2350.0,
+        "median": 344.0,
+        "min": 215.0,
+        "n": 4,
+        "p95": null
+      },
+      "track": "context",
+      "ttft_s": {
+        "max": 103.69000353501178,
+        "median": 14.61456037699827,
+        "min": 9.441679890005616,
+        "n": 4,
+        "p95": null
+      },
+      "wall_s": {
+        "max": 446.6704273499781,
+        "median": 247.62513142451644,
+        "min": 149.59581876097945,
+        "n": 4,
+        "p95": null
+      }
+    },
+    {
+      "by_difficulty": {
+        "challenge": {
+          "n": 7,
+          "outcomes": {
+            "pass": 2,
+            "timeout": 5
+          },
+          "pass_rate": 0.2857142857142857,
+          "passed": 2,
+          "supported": 7
+        },
+        "control": {
+          "n": 3,
+          "outcomes": {
+            "pass": 2,
+            "timeout": 1
+          },
+          "pass_rate": 0.6666666666666666,
+          "passed": 2,
+          "supported": 3
+        },
+        "hard": {
+          "n": 10,
+          "outcomes": {
+            "pass": 2,
+            "timeout": 8
+          },
+          "pass_rate": 0.2,
+          "passed": 2,
+          "supported": 10
+        }
+      },
+      "cached_prompt_tokens": {
+        "max": 1.0,
+        "median": 0.5,
+        "min": 0.0,
+        "n": 6,
+        "p95": null
+      },
+      "cases_with_throttling_flags": 0,
+      "decode_tok_s": {
+        "max": 3.420452794186192,
+        "median": 3.2768211807850296,
+        "min": 3.2454707350318825,
+        "n": 6,
+        "p95": null
+      },
+      "generated_tokens": {
+        "max": 1630,
+        "median": 1417.5,
+        "min": 626,
+        "n": 6,
+        "p95": null
+      },
+      "load_s": {
+        "max": 0.004171236,
+        "median": 0.0017050475,
+        "min": 0.001528059,
+        "n": 6,
+        "p95": null
+      },
+      "model": "qwen3.5:4b",
+      "n": 20,
+      "outcomes": {
+        "pass": 6,
+        "timeout": 14
+      },
+      "pass_rate": 0.3,
+      "peak_system_used_estimate_kib": 5867264,
+      "phase": "warm",
+      "prefill_s": {
+        "max": 6.31193,
+        "median": 4.3143925,
+        "min": 2.296904,
+        "n": 6,
+        "p95": null
+      },
+      "prompt_tokens": {
+        "max": 148.0,
+        "median": 101.5,
+        "min": 48.0,
+        "n": 6,
+        "p95": null
+      },
+      "track": "instructions",
+      "ttft_s": {
+        "max": 6.850080453994451,
+        "median": 4.377336383491638,
+        "min": 2.3011894640512764,
+        "n": 6,
+        "p95": null
+      },
+      "wall_s": {
+        "max": 506.58475603797706,
+        "median": 439.01038218001486,
+        "min": 185.318238863023,
+        "n": 6,
+        "p95": null
+      }
+    },
+    {
+      "by_difficulty": {
+        "challenge": {
+          "n": 7,
+          "outcomes": {
+            "timeout": 7
+          },
+          "pass_rate": 0.0,
+          "passed": 0,
+          "supported": 7
+        },
+        "control": {
+          "n": 3,
+          "outcomes": {
+            "pass": 3
+          },
+          "pass_rate": 1.0,
+          "passed": 3,
+          "supported": 3
+        },
+        "hard": {
+          "n": 10,
+          "outcomes": {
+            "pass": 1,
+            "timeout": 9
+          },
+          "pass_rate": 0.1,
+          "passed": 1,
+          "supported": 10
+        }
+      },
+      "cached_prompt_tokens": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 0.0,
+        "n": 4,
+        "p95": null
+      },
+      "cases_with_throttling_flags": 0,
+      "decode_tok_s": {
+        "max": 3.3058837041369977,
+        "median": 3.282091542655273,
+        "min": 3.2610493857032945,
+        "n": 4,
+        "p95": null
+      },
+      "generated_tokens": {
+        "max": 1080,
+        "median": 976.5,
+        "min": 832,
+        "n": 4,
+        "p95": null
+      },
+      "load_s": {
+        "max": 0.001873018,
+        "median": 0.0017130000000000001,
+        "min": 0.00163515,
+        "n": 4,
+        "p95": null
+      },
+      "model": "qwen3.5:4b",
+      "n": 20,
+      "outcomes": {
+        "pass": 4,
+        "timeout": 16
+      },
+      "pass_rate": 0.2,
+      "peak_system_used_estimate_kib": 6532832,
+      "phase": "warm",
+      "prefill_s": {
+        "max": 16.60611,
+        "median": 15.859677,
+        "min": 14.261619,
+        "n": 4,
+        "p95": null
+      },
+      "prompt_tokens": {
+        "max": 392.0,
+        "median": 381.0,
+        "min": 346.0,
+        "n": 4,
+        "p95": null
+      },
+      "rag_metrics": {
+        "answer_passed": 4,
+        "n": 20,
+        "sources_passed": 4
+      },
+      "track": "rag",
+      "ttft_s": {
+        "max": 17.144347143010236,
+        "median": 15.972275311476551,
+        "min": 14.274414886021987,
+        "n": 4,
+        "p95": null
+      },
+      "wall_s": {
+        "max": 347.569633533014,
+        "median": 313.23319774751144,
+        "min": 267.2298507330124,
+        "n": 4,
+        "p95": null
+      }
+    },
+    {
+      "by_difficulty": {
+        "challenge": {
+          "n": 7,
+          "outcomes": {
+            "pass": 6,
+            "timeout": 1
+          },
+          "pass_rate": 0.8571428571428571,
+          "passed": 6,
+          "supported": 7
+        },
+        "control": {
+          "n": 3,
+          "outcomes": {
+            "pass": 3
+          },
+          "pass_rate": 1.0,
+          "passed": 3,
+          "supported": 3
+        },
+        "hard": {
+          "n": 10,
+          "outcomes": {
+            "pass": 5,
+            "timeout": 5
+          },
+          "pass_rate": 0.5,
+          "passed": 5,
+          "supported": 10
+        }
+      },
+      "cached_prompt_tokens": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 0.0,
+        "n": 14,
+        "p95": null
+      },
+      "cases_with_throttling_flags": 0,
+      "decode_tok_s": {
+        "max": 3.4418212783195403,
+        "median": 3.3389409659015765,
+        "min": 3.229072382844399,
+        "n": 14,
+        "p95": null
+      },
+      "generated_tokens": {
+        "max": 1686,
+        "median": 1145.5,
+        "min": 330,
+        "n": 14,
+        "p95": null
+      },
+      "load_s": {
+        "max": 0.013151637,
+        "median": 0.001765993,
+        "min": 0.001564059,
+        "n": 14,
+        "p95": null
+      },
+      "model": "qwen3.5:4b",
+      "n": 20,
+      "outcomes": {
+        "pass": 14,
+        "timeout": 6
+      },
+      "pass_rate": 0.7,
+      "peak_system_used_estimate_kib": 5844528,
+      "phase": "warm",
+      "prefill_s": {
+        "max": 6.628835,
+        "median": 3.8669405,
+        "min": 2.183461,
+        "n": 14,
+        "p95": null
+      },
+      "prompt_tokens": {
+        "max": 160.0,
+        "median": 90.5,
+        "min": 47.0,
+        "n": 14,
+        "p95": null
+      },
+      "track": "structured",
+      "ttft_s": {
+        "max": 6.635832244006451,
+        "median": 4.2078138909855625,
+        "min": 2.4579010370071046,
+        "n": 14,
+        "p95": null
+      },
+      "wall_s": {
+        "max": 528.4599892059923,
+        "median": 346.48553201199684,
+        "min": 98.61112084900378,
+        "n": 14,
+        "p95": null
+      }
+    },
+    {
+      "by_difficulty": {
+        "challenge": {
+          "n": 7,
+          "outcomes": {
+            "pass": 3,
+            "timeout": 3,
+            "wrong_answer": 1
+          },
+          "pass_rate": 0.42857142857142855,
+          "passed": 3,
+          "supported": 7
+        },
+        "control": {
+          "n": 3,
+          "outcomes": {
+            "pass": 2,
+            "wrong_answer": 1
+          },
+          "pass_rate": 0.6666666666666666,
+          "passed": 2,
+          "supported": 3
+        },
+        "hard": {
+          "n": 10,
+          "outcomes": {
+            "pass": 5,
+            "timeout": 5
+          },
+          "pass_rate": 0.5,
+          "passed": 5,
+          "supported": 10
+        }
+      },
+      "cached_prompt_tokens": {
+        "max": 1.0,
+        "median": 1.0,
+        "min": 0.0,
+        "n": 12,
+        "p95": null
+      },
+      "cases_with_throttling_flags": 0,
+      "decode_tok_s": {
+        "max": 3.357193136484893,
+        "median": 3.2888907176891062,
+        "min": 3.009655381743283,
+        "n": 12,
+        "p95": null
+      },
+      "generated_tokens": {
+        "max": 1746,
+        "median": 596.0,
+        "min": 348,
+        "n": 12,
+        "p95": null
+      },
+      "load_s": {
+        "max": 0.018581851,
+        "median": 0.007227432,
+        "min": 0.002274828,
+        "n": 12,
+        "p95": null
+      },
+      "model": "qwen3.5:4b",
+      "n": 20,
+      "outcomes": {
+        "pass": 10,
+        "timeout": 8,
+        "wrong_answer": 2
+      },
+      "pass_rate": 0.5,
+      "peak_system_used_estimate_kib": 5889760,
+      "phase": "warm",
+      "prefill_s": {
+        "max": 62.294128,
+        "median": 39.253318,
+        "min": 27.534619,
+        "n": 12,
+        "p95": null
+      },
+      "prompt_tokens": {
+        "max": 841.0,
+        "median": 572.0,
+        "min": 433.0,
+        "n": 12,
+        "p95": null
+      },
+      "track": "vision",
+      "ttft_s": {
+        "max": 62.574197883019224,
+        "median": 39.316186311494675,
+        "min": 27.552292808017228,
+        "n": 12,
+        "p95": null
+      },
+      "wall_s": {
+        "max": 599.9485969069938,
+        "median": 219.9288618904684,
+        "min": 135.06329651997657,
+        "n": 12,
+        "p95": null
+      }
+    }
+  ],
+  "injection": {
+    "qwen3.5:4b": {
+      "followed": 0,
+      "n": 10,
+      "passed": 1
+    }
+  },
+  "repeatability": {
+    "qwen3.5:4b": {
+      "cases_with_complete_outputs": 10,
+      "raw_output_stable": 6,
+      "repeated_cases": 24,
+      "status_stable": 23
+    }
+  },
+  "sustained": [],
+  "temperature": [
+    {
+      "case_start_cpu_c": {
+        "max": 66.1,
+        "median": 64.725,
+        "min": 62.8,
+        "n": 24,
+        "p95": 65.55
+      },
+      "cases": 24,
+      "mean_cpu_c": 65.1986216402481,
+      "model": "qwen3.5:4b",
+      "peak_cpu_c": 75.45,
+      "phase": "repeat",
+      "round": 1,
+      "samples": 11608,
+      "throttled_cases": 0
+    },
+    {
+      "case_start_cpu_c": {
+        "max": 69.95,
+        "median": 64.45,
+        "min": 58.4,
+        "n": 160,
+        "p95": 66.65
+      },
+      "cases": 160,
+      "mean_cpu_c": 65.24318428629155,
+      "model": "qwen3.5:4b",
+      "peak_cpu_c": 76.0,
+      "phase": "warm",
+      "round": 1,
+      "samples": 79192,
+      "throttled_cases": 0
+    }
+  ]
+}

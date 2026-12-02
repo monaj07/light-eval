@@ -15,6 +15,7 @@ let tips = [];                        // tooltip HTML, referenced by data-tip in
 const F = { thinking: "all", threads: "main", fits: false, q: "" };   // leaderboard filters
 let sortKey = "accuracy", sortDir = -1;
 let scatterX = "median_s";
+let loadSort = { key: "first_load_s", dir: 1 };   // the Hardware page's loading and sustained speed table
 
 /* ---------- formatting ---------- */
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -660,6 +661,27 @@ function pageThinking() {
 }
 
 let hwMode = "off";
+// Each column's first sort direction: best first (fastest load, highest speed, smallest slowdown).
+const LOAD_COLUMNS = [
+  { key: "name", label: "Model", dir: 1 },
+  { key: "first_load_s", label: "First load", num: true, dir: 1 },
+  { key: "sustained_tok_s", label: "Sustained generation", num: true, dir: -1 },
+  { key: "sustained_change", label: "Change over 90 s", num: true, dir: -1 },
+];
+function sortableHead(cols, state, attr) {
+  return cols.map((c) => {
+    const active = c.key === state.key;
+    return `<th class="${c.num ? "num" : ""}"${active ? ` aria-sort="${state.dir < 0 ? "descending" : "ascending"}"` : ""}><button type="button" data-${attr}="${c.key}">${c.label}${active ? (state.dir < 0 ? " ↓" : " ↑") : ""}</button></th>`;
+  }).join("");
+}
+function sortBy(list, state) {
+  const value = (e) => (state.key === "name" ? e.name.toLowerCase() : e[state.key]);
+  return [...list].sort((a, b) => {
+    const va = value(a), vb = value(b);
+    if (va == null || vb == null) return (va == null) - (vb == null);   // missing values last, either way
+    return (typeof va === "string" ? va.localeCompare(vb) : va - vb) * state.dir || a.name.localeCompare(b.name);
+  });
+}
 function pageHardware() {
   const list = primary().filter((e) => e.thinking === hwMode).sort((a, b) => (a.peak_mem_gb ?? 0) - (b.peak_mem_gb ?? 0));
   const all = D.entries;
@@ -674,8 +696,8 @@ function pageHardware() {
   app.innerHTML = `<h1>Hardware performance</h1>
     <p class="lede">What each model asks of the Pi: memory, speed and heat${pairs.length ? ", and how much the four CPU cores help" : ""}.</p>
     ${off.length ? `<section class="section section-first"><div class="section-head"><h2>Loading and sustained speed</h2><p>Thinking-off runs only: these measure the hardware, so they aren't repeated with thinking on.</p></div>
-      <div class="card table-wrap"><table class="lb"><thead><tr><th>Model</th><th class="num">First load</th><th class="num">Sustained generation</th><th class="num">Change over 90 s</th></tr></thead><tbody>
-      ${off.sort((a, b) => a.first_load_s - b.first_load_s).map((e) => `<tr><td><div class="model-cell">${logo(e.model)}<a href="#/model/${esc(e.model_slug)}">${esc(e.name)}</a></div></td><td class="num">${dur(e.first_load_s)}</td><td class="num">${num(e.sustained_tok_s)} tokens/s</td><td class="num">${e.sustained_change == null ? "—" : `${(100 * e.sustained_change).toFixed(1)}%`}</td></tr>`).join("")}
+      <div class="card table-wrap"><table class="lb"><thead><tr>${sortableHead(LOAD_COLUMNS, loadSort, "loadsort")}</tr></thead><tbody>
+      ${sortBy(off, loadSort).map((e) => `<tr><td><div class="model-cell">${logo(e.model)}<a href="#/model/${esc(e.model_slug)}">${esc(e.name)}</a></div></td><td class="num">${dur(e.first_load_s)}</td><td class="num">${e.sustained_tok_s == null ? "—" : `${num(e.sustained_tok_s)} tokens/s`}</td><td class="num">${e.sustained_change == null ? "—" : `${(100 * e.sustained_change).toFixed(1)}%`}</td></tr>`).join("")}
       </tbody></table></div></section>` : ""}
     <div class="controls"><div class="seg" role="group" aria-label="Thinking mode">
       <button type="button" data-hw="off" aria-pressed="${hwMode === "off"}">Thinking off</button>
@@ -689,6 +711,12 @@ function pageHardware() {
     ${pairs.length ? `<section class="section"><div class="section-head"><h2>2 against 4 threads</h2><p>Median time per case for the same model and mode. Four threads speed up reading the prompt, but can slow down generation.</p></div>
       <div class="card pad"><div class="chart" id="hw-threads"></div></div></section>` : ""}`;
   app.querySelectorAll("button[data-hw]").forEach((b) => b.addEventListener("click", () => { hwMode = b.dataset.hw; render(); }));
+  app.querySelectorAll("button[data-loadsort]").forEach((b) => b.addEventListener("click", () => {
+    const column = LOAD_COLUMNS.find((c) => c.key === b.dataset.loadsort);
+    loadSort = loadSort.key === column.key ? { key: column.key, dir: -loadSort.dir } : { key: column.key, dir: column.dir };
+    render();
+    app.querySelector(`button[data-loadsort="${column.key}"]`)?.focus();   // keep keyboard focus on the header
+  }));
   const memColor = (e) => (e.memory === "out" ? "var(--bad)" : e.memory === "tight" ? "var(--warn)" : `var(--${e.thinking})`);
   const maxMem = Math.max(10.5, ...list.map((e) => e.peak_mem_gb ?? 0) );
   addChart(document.getElementById("hw-mem"), (el) => bars(el, list.map((e) => ({

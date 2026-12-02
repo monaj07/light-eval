@@ -21,6 +21,7 @@ import publish
 SITE_URL = "https://monaj07.github.io/light-eval/"
 REPO_URL = "https://github.com/monaj07/light-eval"
 PREVIEW_IMAGE = "social-preview.png"  # 1280 x 640, drawn by tools/social_preview.py
+DATASET_URL = "https://huggingface.co/datasets/monaj07/light-eval-pi5"  # tools/export_dataset.py
 GOATCOUNTER = "https://lighteval.goatcounter.com/count"
 
 esc = html.escape
@@ -127,7 +128,7 @@ def page(*, title, description, path, root, body, header, data, extra_head=""):
   </main>
   <footer class="foot">
     <span>Suite {esc(data["suite"])} · protocol {esc(str(data["protocol"]))} · updated {esc(data["updated"])}</span>
-    <a href="{REPO_URL}">Source and raw results on GitHub</a>
+    <span><a href="{DATASET_URL}">Dataset on Hugging Face</a> · <a href="{REPO_URL}">Source and raw results on GitHub</a></span>
   </footer>
   <script>
     document.getElementById("theme")?.addEventListener("click", () => {{
@@ -259,7 +260,7 @@ def index_page(models, data, meta, header):
                         f"with 8 GB, on {data['totals']['cases']} cases in {len(data['tracks'])} tracks "
                         f"({', '.join(t['name'] for t in data['tracks'])}), with thinking off and on. Every answer is checked "
                         f"deterministically, with no LLM judge. Suite {data['suite']}."),
-        "url": SITE_URL + "models/", "sameAs": REPO_URL, "license": "https://opensource.org/licenses/MIT",
+        "url": SITE_URL + "models/", "sameAs": [REPO_URL, DATASET_URL], "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": True, "creator": {"@type": "Person", "name": "Mohammad Najafi"},
         "keywords": ["LLM benchmark", "Raspberry Pi 5", "Ollama", "edge AI", "local LLM", "small language models"],
         "version": data["suite"], "dateModified": data["updated"],

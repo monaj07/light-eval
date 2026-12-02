@@ -3,7 +3,7 @@
 **Which local LLM should you run on a Raspberry Pi 5 with 8 GB?** Light Eval answers that with a fixed, versioned set of tasks, run on the device itself. Every answer is checked deterministically, with no LLM judge, while the runner records speed, memory and temperature.
 
 > ### 📊 [Explore the results on the website →](https://monaj07.github.io/light-eval/)
-> Sort the [leaderboard](https://monaj07.github.io/light-eval/#/leaderboard), compare models [track by track](https://monaj07.github.io/light-eval/#/tracks) or [side by side](https://monaj07.github.io/light-eval/#/compare), and open [any case](https://monaj07.github.io/light-eval/#/cases) to see its prompt, the expected answer and how every model did.
+> Sort the [leaderboard](https://monaj07.github.io/light-eval/#/leaderboard), compare models [track by track](https://monaj07.github.io/light-eval/#/tracks) or [side by side](https://monaj07.github.io/light-eval/#/compare), and open [any case](https://monaj07.github.io/light-eval/#/cases) to see its prompt, the expected answer and how every model did. Every result is also a [Hugging Face dataset](https://huggingface.co/datasets/monaj07/light-eval-pi5).
 
 [![Tests](https://github.com/monaj07/light-eval/actions/workflows/tests.yml/badge.svg)](https://github.com/monaj07/light-eval/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -11,6 +11,7 @@
 ![Suite 1.8.0](https://img.shields.io/badge/suite-1.8.0-informational.svg)
 ![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24735050.svg)](https://doi.org/10.5281/zenodo.24735050)
+[![Hugging Face dataset](https://img.shields.io/badge/%F0%9F%A4%97%20dataset-light--eval--pi5-yellow.svg)](https://huggingface.co/datasets/monaj07/light-eval-pi5)
 
 **[Interactive results](https://monaj07.github.io/light-eval/)** · **[Results](#results)** · **[Failure analysis](docs/ANALYSIS.md)** · **[What it measures](#what-it-measures)** · **[Quick start](#quick-start)** · **[Methodology](docs/METHODOLOGY.md)** · **[Changelog](CHANGELOG.md)**
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Build the results site's data (site/data/) from the published runs in docs/results/.
 
-  python3 tools/build_site.py                       # writes site/data/
+  python3 tools/build_site.py                       # writes site/data/, site/models/, site/sitemap.xml
   python3 -m http.server -d site 8000         # preview at http://localhost:8000
 
 Uses the same entries() and primary_group() as the README, so every number matches it.
-Only site/data/ is generated; site/index.html, style.css, app.js and meta.json are
+Only site/data/, site/models/ and site/sitemap.xml are generated; site/index.html, style.css, app.js and meta.json are
 hand-written. Standard library only, like the runner. See docs/SITE.md.
 """
 import json
@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 from light_eval import CURRENT_SUITE, SUITE_PROTOCOLS, read_rows, suite_module  # noqa: E402
 import publish  # noqa: E402
+import site_pages  # noqa: E402
 
 SITE = ROOT / "site"
 EXCERPT = 280  # characters of each answer kept for the model pages
@@ -81,7 +82,8 @@ def expected_tools(case):
 
 def build_all(out=SITE / "data"):
     """The shown suite in site/data/, and every other suite with published runs as an archive in
-    site/data/archive/<suite>/, which the site offers as the previous suite's results."""
+    site/data/archive/<suite>/, which the site offers as the previous suite's results. Beside
+    data/, the shown suite's static model pages and sitemap (tools/site_pages.py)."""
     if out.exists():
         shutil.rmtree(out)
     shown = publish.shown_suite()
@@ -89,6 +91,7 @@ def build_all(out=SITE / "data"):
     data = build(out, shown, archives)
     for suite in archives:
         build(out / "archive" / suite, suite, [], archive_of=shown)
+    site_pages.write(SITE, out.parent, data)
     return data
 
 
@@ -233,4 +236,5 @@ def build(out, suite, archives=(), archive_of=None):
 
 if __name__ == "__main__":
     data = build_all()
-    print(f"Wrote site/data/ with {len(data['entries'])} results and {len(data['cases'])} cases")
+    print(f"Wrote site/data/ with {len(data['entries'])} results and {len(data['cases'])} cases, "
+          f"and a static page for each model in site/models/")

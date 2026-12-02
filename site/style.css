@@ -285,6 +285,9 @@ td.heat-td { padding: 3px; }
   .casegrid-row { grid-template-columns: 1fr; gap: 4px; }
   .lb.pinned .model-cell { min-width: 132px; }
   .lb.pinned .tag { display: none; }
+  /* The static model pages' tables (site/models/, tools/site_pages.py) fit a phone without scrolling. */
+  .lb.compact .model-cell { min-width: 0; gap: 8px; }
+  .lb.compact td, .lb.compact th { padding-left: 4px; padding-right: 4px; }
 }
 
 /* Overview opening: the question beside an illustration of a board and a benchmark dashboard.

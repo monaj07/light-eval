@@ -1,6 +1,8 @@
 """Tests for the results site's data (tools/build_site.py): it must say exactly what the README says."""
+import html
 import json
 import math
+import re
 import shutil
 import sys
 import tempfile
@@ -13,6 +15,7 @@ from light_eval import suite_module, suite_of
 sys.path.insert(0, str(ROOT / "tools"))
 import publish  # noqa: E402
 import build_site as site_builder  # noqa: E402
+import site_pages  # noqa: E402
 
 # The suite the site leads with, from the published runs: its cases and tracks are what the site shows.
 SHOWN = suite_module(publish.shown_suite())
@@ -92,6 +95,77 @@ class SiteDataTest(unittest.TestCase):
         self.assertEqual(site_builder.case_title('What is 173 × 29? Return only a JSON object with one key "answer".'),
                          "What is 173 × 29?")
         self.assertEqual(site_builder.case_title("Use the log to find X.\n\nlog line 1\nlog line 2"), "Use the log to find X.")
+
+
+class StaticPagesTest(unittest.TestCase):
+    """The static model pages and the sitemap (tools/site_pages.py), which search engines and link
+    previews read: one page per model, each with its own address and the same numbers as the site."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp())
+        cls.data = site_builder.build_all(cls.tmp / "data")
+        cls.models = site_pages.by_model(cls.data)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp)
+
+    def page(self, path):
+        return (self.tmp / path / "index.html").read_text()
+
+    def test_sitemap_lists_the_site_and_every_model_page(self):
+        locs = re.findall(r"<loc>([^<]+)</loc>", (self.tmp / "sitemap.xml").read_text())
+        slugs = [site_pages.page_slug(entries[0]["model"]) for entries in self.models]
+        self.assertEqual(locs, [site_pages.SITE_URL, site_pages.SITE_URL + "models/"]
+                         + [f"{site_pages.SITE_URL}models/{slug}/" for slug in slugs])
+        self.assertEqual(len(set(slugs)), len(self.models))
+        self.assertEqual({entry["model_slug"] for entry in self.data["entries"]},
+                         {entries[0]["model_slug"] for entries in self.models}, "every model has a page")
+        for slug in slugs:
+            self.assertTrue((self.tmp / "models" / slug / "index.html").exists())
+
+    def test_each_page_has_its_own_title_address_and_preview(self):
+        for entries in self.models:
+            slug, name = site_pages.page_slug(entries[0]["model"]), entries[0]["name"]
+            with self.subTest(model=slug):
+                text = self.page(f"models/{slug}")
+                title = re.search(r"<title>([^<]+)</title>", text).group(1)
+                self.assertTrue(title.startswith(html.escape(name)), title)
+                self.assertIn(f'<link rel="canonical" href="{site_pages.SITE_URL}models/{slug}/">', text)
+                self.assertIn(f'content="{site_pages.SITE_URL}{site_pages.PREVIEW_IMAGE}"', text)
+                self.assertRegex(text, r'<meta name="description" content="On a Raspberry Pi 5 with 8 GB, [^"]+">')
+                # Links go back to the interactive views, not to "#/" inside the static page.
+                self.assertIn(f'href="../../#/model/{entries[0]["model_slug"]}"', text)
+                self.assertNotIn('href="#/', text)
+                self.assertNotRegex(text, r"\b(None|nan|NaN|inf)\b")
+        self.assertTrue((ROOT / "site" / site_pages.PREVIEW_IMAGE).exists(), "tools/social_preview.py draws it")
+
+    def test_pages_show_the_sites_accuracy_and_rank(self):
+        for entries in self.models:
+            text = self.page(f"models/{site_pages.page_slug(entries[0]['model'])}")
+            for entry in entries:
+                with self.subTest(entry=entry["id"]):
+                    accuracy = f"{int(entry['accuracy'] + 0.5)}%"
+                    self.assertIn(f"<small>Accuracy</small><b>{accuracy}</b>", text)
+                    if entry["primary"]:
+                        place, of = site_pages.rank(entry, self.data["entries"])
+                        self.assertIn(f"<small>Rank</small><b>{place} of {of}</b>", text)
+                        self.assertIn(f"{accuracy} with thinking {entry['thinking']} (", text)
+
+    def test_rounding_and_ranks_match_the_site(self):
+        self.assertEqual([site_pages.whole(v) for v in (42.5, 42.49, 68 / 160 * 100)], [43, 42, 43])
+        entries = [{"primary": True, "thinking": "off", "accuracy": a} for a in (43.1, 42.6, 40.0)]
+        entries.append({"primary": True, "thinking": "on", "accuracy": 90.0})
+        self.assertEqual([site_pages.rank(e, entries) for e in entries[:3]], [(1, 3), (1, 3), (3, 3)])
+
+    def test_model_list_is_a_dataset_search_engines_can_read(self):
+        text = self.page("models")
+        dataset = json.loads(re.search(r'<script type="application/ld\+json">(.+?)</script>', text).group(1))
+        self.assertEqual(dataset["@type"], "Dataset")
+        self.assertGreaterEqual(len(dataset["description"]), 50)
+        for entries in self.models:
+            self.assertIn(f'href="{site_pages.page_slug(entries[0]["model"])}/"', text)
 
 
 

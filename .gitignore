@@ -7,3 +7,5 @@
 .pytest_cache/
 CLAUDE.local.md
 site/data/
+site/models/
+site/sitemap.xml

@@ -10,6 +10,7 @@
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 ![Suite 1.8.0](https://img.shields.io/badge/suite-1.8.0-informational.svg)
 ![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24735050.svg)](https://doi.org/10.5281/zenodo.24735050)
 
 **[Interactive results](https://monaj07.github.io/light-eval/)** · **[Results](#results)** · **[Failure analysis](docs/ANALYSIS.md)** · **[What it measures](#what-it-measures)** · **[Quick start](#quick-start)** · **[Methodology](docs/METHODOLOGY.md)** · **[Changelog](CHANGELOG.md)**
 
@@ -303,7 +304,7 @@ Any change to cases, scoring or the run protocol bumps `VERSION` in `cases.py` a
 
 ## Citation
 
-If you use Light Eval, please cite it through the **Cite this repository** button on GitHub, which reads [CITATION.cff](CITATION.cff).
+If you use Light Eval, please cite it through the **Cite this repository** button on GitHub, which reads [CITATION.cff](CITATION.cff). It is archived on Zenodo as [10.5281/zenodo.24735050](https://doi.org/10.5281/zenodo.24735050), a DOI that always resolves to the latest release.
 
 ## License
 

@@ -267,7 +267,9 @@ def index_page(models, data, meta, header):
         "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": SITE_URL + "data/site.json"}],
     }
     # "<" escaped, so no string in the data can close the script element early.
-    extra = f'\n  <script type="application/ld+json">{json.dumps(dataset, ensure_ascii=False).replace("<", "\\u003c")}</script>'
+    # Built outside the f-string: Python 3.10 allows no backslash inside an f-string expression.
+    ld_json = json.dumps(dataset, ensure_ascii=False).replace("<", "\\u003c")
+    extra = f'\n  <script type="application/ld+json">{ld_json}</script>'
     body = f"""    <h1>Every model tested on a Raspberry&nbsp;Pi&nbsp;5 (8&nbsp;GB)</h1>
     <p class="lede">{esc(description)} Accuracy is the share of the cases a model can attempt; a text-only model isn’t scored on vision.
       Compare results only within one thinking mode.</p>

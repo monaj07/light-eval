@@ -5,7 +5,9 @@
   </picture>
 </h1>
 
-**Which local LLM should you run on a Raspberry Pi 5 with 8 GB?** Pi LLM Eval answers that with a fixed, versioned set of tasks, run on the device itself. Every answer is checked deterministically, with no LLM judge, while the runner records speed, memory and temperature.
+**Which local LLM should you run on a Raspberry Pi 5 with 8 GB?** 
+
+Pi LLM Eval answers that with a fixed, versioned set of tasks, run on the device itself. Every answer is checked deterministically, with no LLM judge, while the runner records speed, memory and temperature.
 
 > ### 📊 [Explore the results on the website →](https://monaj07.github.io/pi-llm-eval/)
 > Sort the [leaderboard](https://monaj07.github.io/pi-llm-eval/#/leaderboard), compare models [track by track](https://monaj07.github.io/pi-llm-eval/#/tracks) or [side by side](https://monaj07.github.io/pi-llm-eval/#/compare), and open [any case](https://monaj07.github.io/pi-llm-eval/#/cases) to see its prompt, the expected answer and how every model did. Every result is also a [Hugging Face dataset](https://huggingface.co/datasets/monaj07/pi-llm-eval).

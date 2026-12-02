@@ -1,7 +1,5 @@
 # PebbleProbe
 
-*Formerly Light Eval: renamed in December 2026 to avoid confusion with Hugging Face's unrelated [`lighteval`](https://github.com/huggingface/lighteval). The cases, scoring and published results are unchanged.*
-
 **Which local LLM should you run on a Raspberry Pi 5 with 8 GB?** PebbleProbe answers that with a fixed, versioned set of tasks, run on the device itself. Every answer is checked deterministically, with no LLM judge, while the runner records speed, memory and temperature.
 
 > ### 📊 [Explore the results on the website →](https://monaj07.github.io/pebble-probe/)
@@ -312,3 +310,7 @@ If you use PebbleProbe, please cite it through the **Cite this repository** butt
 ## License
 
 [MIT](LICENSE)
+
+## Note
+
+*Formerly Light Eval: renamed in December 2026 to avoid confusion with Hugging Face's unrelated [`lighteval`](https://github.com/huggingface/lighteval). The cases, scoring and published results are unchanged.*

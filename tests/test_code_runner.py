@@ -28,7 +28,7 @@ needs_jail = unittest.skipUnless(JAIL, "no OS sandbox here (Linux needs bubblewr
 
 
 class JailPresentTest(unittest.TestCase):
-    @unittest.skipUnless(os.environ.get("LIGHT_EVAL_REQUIRE_JAIL"), "only where the jail must exist (CI)")
+    @unittest.skipUnless(os.environ.get("PEBBLE_PROBE_REQUIRE_JAIL"), "only where the jail must exist (CI)")
     def test_jail_works(self):
         self.assertTrue(JAIL, "the jail self-check failed, so the code-runner tests would be skipped")
 
@@ -133,7 +133,7 @@ class JailTest(unittest.TestCase):
              "def attempt(f):\n    try:\n        f()\n        return 'allowed'\n    except BaseException:\n        return 'blocked'\n"
              "print('home', attempt(lambda: os.listdir({home!r})))\n"
              "print('repo', attempt(lambda: open({repo!r}).read()))\n"
-             "print('tmp', attempt(lambda: open('/tmp/light-eval-jail-probe', 'w').write('x')))\n"
+             "print('tmp', attempt(lambda: open('/tmp/pebble-probe-jail-probe', 'w').write('x')))\n"
              "print('net', attempt(lambda: socket.create_connection(('1.1.1.1', 80), 2)))\n"
              "print('spawn', attempt(lambda: subprocess.run(['/bin/sh', '-c', 'true'], check=True)))\n"
              "print('fork', attempt(lambda: os.waitpid(os.fork(), 0) if True else None))\n"

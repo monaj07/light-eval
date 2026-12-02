@@ -1,9 +1,9 @@
 cff-version: 1.2.0
-message: "If you use Light Eval, please cite it as below."
-title: "Light Eval: benchmarking local LLMs on a Raspberry Pi 5 with 8 GB"
+message: "If you use PebbleProbe, please cite it as below."
+title: "PebbleProbe: benchmarking local LLMs on a Raspberry Pi 5 with 8 GB"
 type: software
 abstract: >-
-  Light Eval benchmarks local LLMs on a Raspberry Pi 5 with 8 GB. It runs a fixed,
+  PebbleProbe benchmarks local LLMs on a Raspberry Pi 5 with 8 GB. It runs a fixed,
   versioned suite of 160 cases in eight tracks (arithmetic, structured output, agents,
   vision, long context, RAG, instruction following and code) through Ollama on the device,
   checks every answer deterministically with no LLM judge, and records time, tokens per
@@ -12,8 +12,8 @@ abstract: >-
 authors:
   - family-names: Najafi
     given-names: Mohammad
-repository-code: "https://github.com/monaj07/light-eval"
-url: "https://monaj07.github.io/light-eval/"
+repository-code: "https://github.com/monaj07/pebble-probe"
+url: "https://monaj07.github.io/pebble-probe/"
 license: MIT
 # The concept DOI, which always resolves to the latest release; each release has its own DOI too.
 doi: 10.5281/zenodo.24735050

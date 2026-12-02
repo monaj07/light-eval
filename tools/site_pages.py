@@ -18,10 +18,10 @@ from pathlib import Path
 
 import publish
 
-SITE_URL = "https://monaj07.github.io/light-eval/"
-REPO_URL = "https://github.com/monaj07/light-eval"
+SITE_URL = "https://monaj07.github.io/pebble-probe/"
+REPO_URL = "https://github.com/monaj07/pebble-probe"
 PREVIEW_IMAGE = "social-preview.png"  # 1280 x 640, drawn by tools/social_preview.py
-DATASET_URL = "https://huggingface.co/datasets/monaj07/light-eval-pi5"  # tools/export_dataset.py
+DATASET_URL = "https://huggingface.co/datasets/monaj07/pebble-probe-pi5"  # tools/export_dataset.py
 GOATCOUNTER = "https://lighteval.goatcounter.com/count"
 
 esc = html.escape
@@ -107,7 +107,7 @@ def page(*, title, description, path, root, body, header, data, extra_head=""):
   <meta name="description" content="{esc(description)}">
   <link rel="canonical" href="{url}">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Light Eval">
+  <meta property="og:site_name" content="PebbleProbe">
   <meta property="og:title" content="{esc(title)}">
   <meta property="og:description" content="{esc(description)}">
   <meta property="og:url" content="{url}">
@@ -206,7 +206,7 @@ def model_page(entries, data, meta, header):
     maker = f.get("maker") or "Unknown maker"
     summary = summary_sentence(name, entries, data)
     modes = " and ".join(sorted({f"thinking {e['thinking']}" for e in entries}, key=lambda m: m.endswith("on")))
-    title = f"{name} on Raspberry Pi 5 (8 GB): accuracy, speed and memory · Light Eval"
+    title = f"{name} on Raspberry Pi 5 (8 GB): accuracy, speed and memory · PebbleProbe"
     description = summary or f"{name} on a Raspberry Pi 5 with 8 GB: accuracy, speed, memory and temperature."
     capabilities = "".join(f'<span class="tag">{esc(c)}</span>' for c in e0["capabilities"])
     limits = {e["timeout_s"] for e in entries if e.get("timeout_s")}
@@ -223,7 +223,7 @@ def model_page(entries, data, meta, header):
     <section class="section"><h2>Accuracy per track ({data["tracks"][0]["cases"]} cases each)</h2>
       <div class="card pad">{track_table(entries, data)}</div></section>
     <section class="section prose"><h2>How it was measured</h2>
-      <p>Light Eval runs {data["totals"]["cases"]} fixed cases in {len(data["tracks"])} tracks on the Pi itself, through Ollama, with {modes}.
+      <p>PebbleProbe runs {data["totals"]["cases"]} fixed cases in {len(data["tracks"])} tracks on the Pi itself, through Ollama, with {modes}.
         Every answer is checked deterministically, with no LLM judge: typed JSON values are compared exactly, free text is checked rule by rule,
         code runs against hidden tests in a sandbox, and tool use is judged by the calls made and the final state.{limit_text}
         Time per case is the median; memory is the peak used while the model was loaded.
@@ -250,12 +250,12 @@ def index_page(models, data, meta, header):
         rows.append(f'<tr><td><div class="model-cell">{logo(e0["model"], meta, root, size="")}<div><a href="{esc(page_slug(e0["model"]))}/">{esc(e0["name"])}</a>'
                     f'<div class="note" style="margin:0">{esc(family(e0["model"], meta).get("maker", ""))}</div></div></div></td>'
                     f'{mode_cell(main.get("off"))}{mode_cell(main.get("on"))}</tr>')
-    title = "Every local LLM tested on a Raspberry Pi 5 (8 GB) · Light Eval"
+    title = "Every local LLM tested on a Raspberry Pi 5 (8 GB) · PebbleProbe"
     description = (f"{len(models)} local LLMs benchmarked on a Raspberry Pi 5 with 8 GB, with thinking off and on: accuracy on "
                    f"{data['totals']['cases']} deterministic cases, time per case and peak memory.")
     dataset = {
         "@context": "https://schema.org", "@type": "Dataset",
-        "name": "Light Eval: local LLM results on a Raspberry Pi 5 (8 GB)",
+        "name": "PebbleProbe: local LLM results on a Raspberry Pi 5 (8 GB)",
         "description": (f"Accuracy, speed, memory and temperature of {len(models)} local LLMs run through Ollama on a Raspberry Pi 5 "
                         f"with 8 GB, on {data['totals']['cases']} cases in {len(data['tracks'])} tracks "
                         f"({', '.join(t['name'] for t in data['tracks'])}), with thinking off and on. Every answer is checked "

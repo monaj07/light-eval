@@ -8,7 +8,7 @@ import sys
 from collections import deque
 
 from cases import ROOT, TRACKS, dataset, score
-from light_eval import hashed_paths
+from pebble_probe import hashed_paths
 from suite_1_8 import vision_cases
 from test_benchmark import BenchmarkTest
 
@@ -49,7 +49,7 @@ class SuiteVisionTest(unittest.TestCase):
                     self.assertNotIn(0xE1, jpeg_markers(path.read_bytes()), "photos must carry no EXIF (GPS) segment")
 
     def test_suite_1_7_does_not_hash_suite_1_8_images(self):
-        # Suite 1.7 manifests hash light_eval.hashed_paths("1.7"); suite 1.8's images stay out of that
+        # Suite 1.7 manifests hash pebble_probe.hashed_paths("1.7"); suite 1.8's images stay out of that
         # set, so a suite 1.7 run's hashes still describe only what it used.
         hashed = {path.resolve() for path in hashed_paths("1.7")}
         staged = {(FIXTURES / case.image).resolve() for case in vision_cases()}

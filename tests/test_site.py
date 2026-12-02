@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 from cases import ROOT
-from light_eval import suite_module, suite_of
+from pebble_probe import suite_module, suite_of
 
 sys.path.insert(0, str(ROOT / "tools"))
 import publish  # noqa: E402

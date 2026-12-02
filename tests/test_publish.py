@@ -18,7 +18,7 @@ from unittest.mock import patch
 import cases as suite_1_7
 import suite_1_8
 from cases import ROOT
-from light_eval import infrastructure_errors, read_rows, thermal_band
+from pebble_probe import infrastructure_errors, read_rows, thermal_band
 from runtime import api_error, range_stats, server_environment
 
 sys.path.insert(0, str(ROOT / "tools"))

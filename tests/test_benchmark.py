@@ -19,7 +19,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 from cases import ROOT, Case, dataset, dispatch, score, score_tools
-from light_eval import COLD, DECODE_PROMPT, WARMUP, apply_budget_defaults, apply_suite_defaults, build_parser, inspect_models, print_summary, rounds, run_benchmark, run_case, run_locked, run_slot, summarize, temperature_summary
+from pebble_probe import COLD, DECODE_PROMPT, WARMUP, apply_budget_defaults, apply_suite_defaults, build_parser, inspect_models, print_summary, rounds, run_benchmark, run_case, run_locked, run_slot, summarize, temperature_summary
 from runtime import BenchError, Ollama, Telemetry, mac_memory, mac_total_memory_kib, range_stats, server_setting
 
 CASES = {case.prompt: case for case in dataset()}
@@ -171,10 +171,10 @@ class BenchmarkTest(unittest.TestCase):
     def test_native_mac_backend_and_explicit_cpu_mode(self):
         case = next(case for case in dataset() if case.id == "math-multiply")
         reply = {"content": '{"answer":5017}'}
-        with patch("light_eval.platform.system", return_value="Darwin"):
+        with patch("pebble_probe.platform.system", return_value="Darwin"):
             _, native = self.scripted_case(case, [reply])
             _, cpu = self.scripted_case(case, [reply], "--cpu-only")
-        with patch("light_eval.platform.system", return_value="Linux"):
+        with patch("pebble_probe.platform.system", return_value="Linux"):
             _, pi = self.scripted_case(case, [reply])
         self.assertNotIn("num_gpu", native[0][0]["options"])
         self.assertEqual(cpu[0][0]["options"]["num_gpu"], 0)
@@ -484,7 +484,7 @@ class BenchmarkTest(unittest.TestCase):
         api.json.side_effect = lambda path, body=None: (
             {"models": [{"name": "a:latest", "digest": "a"}, {"name": "b:latest", "digest": "b"}]} if path == "tags"
             else {"capabilities": ["completion", "thinking"] if body["model"] == "a:latest" else ["completion"]})
-        with patch("light_eval.installed_models", return_value={"a:latest": {"digest": "a"}, "b:latest": {"digest": "b"}}):
+        with patch("pebble_probe.installed_models", return_value={"a:latest": {"digest": "a"}, "b:latest": {"digest": "b"}}):
             metadata = inspect_models(api, ["a:latest"], "on")
             self.assertIs(metadata["a:latest"]["thinking_requested"], True)
             # A model without a thinking mode is refused, rather than run with thinking off under an "on" label.
@@ -562,7 +562,7 @@ class BenchmarkTest(unittest.TestCase):
         case = next(case for case in dataset() if case.id == "agent-direct")
         for budget, options in ((600, ()), (90, ("--timeout", "90"))):
             with self.subTest(budget=budget), patch(
-                    "light_eval.time.monotonic", side_effect=[0, 1, budget + 1, budget + 2]):
+                    "pebble_probe.time.monotonic", side_effect=[0, 1, budget + 1, budget + 2]):
                 result, requests = self.scripted_case(case, [{"content": "ready"}], *options)
             self.assertEqual(result["status"], "timeout")
             self.assertEqual(len(requests), 1)
@@ -775,7 +775,7 @@ class BenchmarkTest(unittest.TestCase):
             self.assertIsNone(server_setting("LLAMA_ARG_CACHE_RAM"))
 
     def test_temperature_report_is_one_line_per_model_unless_throttled(self):
-        from light_eval import print_temperatures
+        from pebble_probe import print_temperatures
         def item(model, phase, round_num, mean, peak, throttled=0, cases=65):
             return {"model": model, "phase": phase, "round": round_num, "cases": cases, "mean_cpu_c": mean,
                     "peak_cpu_c": peak, "throttled_cases": throttled, "case_start_cpu_c": {}}
@@ -832,7 +832,7 @@ class BenchmarkTest(unittest.TestCase):
         monitor.take.return_value = monitor.gate.return_value = {"t": 0}
         monitor.stats.return_value = {"system_oom_kills": None}
         records, blocks = io.StringIO(), io.StringIO()
-        with patch("light_eval.run_case", side_effect=generate), patch("sys.stdout", new_callable=io.StringIO):
+        with patch("pebble_probe.run_case", side_effect=generate), patch("sys.stdout", new_callable=io.StringIO):
             run_slot(api, args, monitor, None,
                      {"round": 1, "position": 1, "model": "fixture:latest", "metadata": metadata},
                      candidates, {}, records, blocks)
@@ -863,7 +863,7 @@ class BenchmarkTest(unittest.TestCase):
         monitor.take.return_value = monitor.gate.return_value = {"t": 0}
         monitor.stats.return_value = {"system_oom_kills": None}
         records, blocks = io.StringIO(), io.StringIO()
-        with patch("light_eval.run_case", side_effect=generate), patch("sys.stdout", new_callable=io.StringIO):
+        with patch("pebble_probe.run_case", side_effect=generate), patch("sys.stdout", new_callable=io.StringIO):
             run_slot(api, args, monitor, None,
                      {"round": 1, "position": 1, "model": "fixture:latest", "metadata": metadata},
                      candidates, {}, records, blocks)
@@ -894,7 +894,7 @@ class BenchmarkTest(unittest.TestCase):
         monitor.take.return_value = monitor.gate.return_value = {"t": 0}
         monitor.stats.return_value = {"system_oom_kills": None}
         records, blocks = io.StringIO(), io.StringIO()
-        with patch("light_eval.run_case", side_effect=generate), patch("sys.stdout", new_callable=io.StringIO):
+        with patch("pebble_probe.run_case", side_effect=generate), patch("sys.stdout", new_callable=io.StringIO):
             run_slot(api, args, monitor, None,
                      {"round": 1, "position": 1, "model": "fixture:latest", "metadata": metadata},
                      candidates, {}, records, blocks)
@@ -924,7 +924,7 @@ class BenchmarkTest(unittest.TestCase):
                 monitor.take.return_value = monitor.gate.return_value = {"t": 0}
                 monitor.stats.return_value = {"system_oom_kills": None}
                 records, blocks = io.StringIO(), io.StringIO()
-                with patch("light_eval.run_case", side_effect=generate), patch("sys.stdout", new_callable=io.StringIO):
+                with patch("pebble_probe.run_case", side_effect=generate), patch("sys.stdout", new_callable=io.StringIO):
                     run_slot(api, args, monitor, None,
                              {"round": 1, "position": 1, "model": "fixture:latest",
                               "metadata": {"digest": "fixture-digest", "capabilities": ["completion"]}},
@@ -953,10 +953,10 @@ class BenchmarkTest(unittest.TestCase):
                     blocks.write(json.dumps({**base, "phase": "sustained", "requests": 0, "failure": failure,
                                              "environment": {}}) + "\n")
 
-                with patch("light_eval.run_slot", side_effect=slot), \
-                        patch("light_eval.server_setting", return_value="0"), \
-                        patch("light_eval.server_environment", return_value={}), \
-                        patch("light_eval.inspect_models", return_value={"fixture:latest": {"digest": "d"}}), \
+                with patch("pebble_probe.run_slot", side_effect=slot), \
+                        patch("pebble_probe.server_setting", return_value="0"), \
+                        patch("pebble_probe.server_environment", return_value={}), \
+                        patch("pebble_probe.inspect_models", return_value={"fixture:latest": {"digest": "d"}}), \
                         patch("sys.stdout", new_callable=io.StringIO), patch("sys.stderr", new_callable=io.StringIO):
                     run_locked(args, api, ["fixture:latest"], plan, selection)
                 manifest = json.loads((Path(tmp) / "run" / "manifest.json").read_text())
@@ -1002,7 +1002,7 @@ class BenchmarkTest(unittest.TestCase):
                     Ollama(int(port)).json("slow", timeout=.05)
                 self.assertEqual(caught.exception.status, "timeout")
                 out = Path(tmp) / "eval"
-                command = [sys.executable, str(ROOT / "light_eval.py"), "run", "--suite", "1.7", "--models", "alpha", "beta",
+                command = [sys.executable, str(ROOT / "pebble_probe.py"), "run", "--suite", "1.7", "--models", "alpha", "beta",
                            "--port", port, "--passes", "2", "--no-thermal-gate", "--cpu-only", "--sustain-seconds", ".025", "--out", str(out)]
                 result = subprocess.run(command, capture_output=True, text=True, timeout=25, check=False)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -1048,7 +1048,7 @@ class BenchmarkTest(unittest.TestCase):
                 self.assertEqual(summary["repeatability"]["alpha:latest"]["raw_output_stable"], 65)
                 self.assertEqual(len(summary["sustained"]), 4)
                 self.assertTrue(all(interval["completed_requests"] > 0 for interval in summary["sustained"]))
-                report = subprocess.run([sys.executable, str(ROOT / "light_eval.py"), "report", str(out)],
+                report = subprocess.run([sys.executable, str(ROOT / "pebble_probe.py"), "report", str(out)],
                                         capture_output=True, text=True, timeout=5, check=True)
                 self.assertIn("12/12 passed", report.stdout)
             finally:

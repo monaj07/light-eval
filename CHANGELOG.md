@@ -4,6 +4,11 @@ Each run records the suite version in `manifest.json`. Scores are comparable onl
 
 Since protocol 2, runs also record `protocol_version`: how runs are made, separately from the suite version, which covers cases and scoring. A protocol change can alter timings or how failures are classified without changing any case, so it no longer needs a new suite version, which would retire every published result.
 
+## Renamed to PebbleProbe (2026-12-02)
+
+- **The project is now PebbleProbe** (repo `pebble-probe`, site `monaj07.github.io/pebble-probe`, dataset `monaj07/pebble-probe-pi5`), to avoid confusion with Hugging Face's unrelated `lighteval`. The runner is now `pebble_probe.py` (was `light_eval.py`) and the CI variable `PEBBLE_PROBE_REQUIRE_JAIL` (was `LIGHT_EVAL_REQUIRE_JAIL`).
+- **No change to cases, scoring or the protocol**, so suite 1.8.0 and protocol 4 stand and every published result stays. The case files keep the old name inside them (`code_runner.py`'s result marker and temp-folder prefix, comments in `cases.py` and `suite_1_8_agent.py`), because a published run's hashes of them must match.
+
 ## Published results, suite 1.8 (2026-11-27)
 
 - **Suite 1.8 ranks by accuracy, with a paired test for which gaps are real.** Ties by overlapping 95% intervals put seven of the eight thinking-off models at rank 1, because with 160 cases each interval is about ±8 points. Every model answers the same cases, so an exact two-sided McNemar test over the cases where two models differ is much sharper. Its p values are Holm-adjusted across all the pairs in a thinking mode (eight models make 28 pairs), and only official one-pass results are compared. With thinking off, it finds `gemma4:e2b` ahead of `lfm3` (26 cases to 6) and every model ahead of `LFM2.5-1.2B`, and no other gap. The site now ranks by whole-percent accuracy, tying only equal values, lists under the leaderboard which results each one is significantly ahead of or behind, and explains both in About; the README's note under the at-a-glance table says the same. Suite 1.7 keeps its ranges across passes. Leaderboard cards on phones also show the peak CPU temperature and the "=" on tied ranks.

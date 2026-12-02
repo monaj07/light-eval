@@ -614,7 +614,7 @@ def read_rows(path):
         except json.JSONDecodeError:
             if index < len(lines) - 1:
                 raise
-            print(f"light-eval: warning: skipped a truncated last line in {path}", file=sys.stderr)
+            print(f"pebble-probe: warning: skipped a truncated last line in {path}", file=sys.stderr)
     return rows
 
 
@@ -810,12 +810,12 @@ def run_benchmark(args, parser):
             parser.error(f"the code track needs an OS sandbox: {exc}")
 
     api = Ollama(args.port)
-    lock_path = Path(tempfile.gettempdir()) / f"light-eval-{os.getuid()}-{args.port}.lock"
+    lock_path = Path(tempfile.gettempdir()) / f"pebble-probe-{os.getuid()}-{args.port}.lock"
     with lock_path.open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
-            raise BenchError("A Light Eval run already holds this Ollama port.") from exc
+            raise BenchError("A PebbleProbe run already holds this Ollama port.") from exc
         return run_locked(args, api, models, plan, selection)
 
 
@@ -826,7 +826,7 @@ def run_locked(args, api, models, plan, selection):
     # independent, so the cache only costs memory; disable it on the Ollama server.
     cache_ram = server_setting("LLAMA_ARG_CACHE_RAM")
     if cache_ram != "0":
-        print(f"light-eval: warning: the Ollama server's LLAMA_ARG_CACHE_RAM is {cache_ram or 'unreadable'}, "
+        print(f"pebble-probe: warning: the Ollama server's LLAMA_ARG_CACHE_RAM is {cache_ram or 'unreadable'}, "
               "not 0; see README, Prompt cache", file=sys.stderr, flush=True)
     metadata = inspect_models(api, models, args.thinking)
     if api.loaded():
@@ -896,7 +896,7 @@ def run_locked(args, api, models, plan, selection):
         manifest["status"] = "complete_with_errors" if errors else "complete"
         if errors:
             manifest["infrastructure_errors"] = errors
-            print(f"light-eval: warning: {sum(errors.values())} cases failed for infrastructure reasons "
+            print(f"pebble-probe: warning: {sum(errors.values())} cases failed for infrastructure reasons "
                   f"(not the model's answers): {errors}", file=sys.stderr)
     except (Exception, KeyboardInterrupt) as exc:
         manifest["status"] = "aborted"
@@ -909,7 +909,7 @@ def run_locked(args, api, models, plan, selection):
             summary = summarize(read_rows(out / "cases.jsonl"), read_rows(out / "blocks.jsonl"))
             write_json(out / "summary.json", summary)
         except Exception as exc:  # don't let a summary failure replace the run's own error
-            print(f"light-eval: warning: couldn't write summary.json: {exc}", file=sys.stderr)
+            print(f"pebble-probe: warning: couldn't write summary.json: {exc}", file=sys.stderr)
             summary = None
     if summary is not None:
         print_summary(summary)
@@ -926,7 +926,7 @@ def main():
             return 0
         return run_benchmark(args, parser)
     except (BenchError, OSError) as exc:
-        print(f"light-eval: {exc}", file=sys.stderr)
+        print(f"pebble-probe: {exc}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         return 130

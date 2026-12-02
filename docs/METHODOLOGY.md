@@ -1,6 +1,6 @@
 # Methodology
 
-This page describes how PebbleProbe runs and scores models for **suite 1.8.0 under protocol 4**, the suite the README and the site show. The [README](../README.md) has the quick start and results; [ANALYSIS.md](ANALYSIS.md) shows how models actually fail; [SUITE_1_8_DESIGN.md](SUITE_1_8_DESIGN.md) explains how every case was designed and calibrated; [OFFICIAL_RUNS.md](OFFICIAL_RUNS.md) has the exact commands behind the published runs; and [CHANGELOG.md](../CHANGELOG.md) has the version history. Suite 1.7 (protocol 3: three passes, 65 cases) can still be run with `--suite 1.7`; its protocol is in OFFICIAL_RUNS.md, and its results stay on [the results site](https://monaj07.github.io/pebble-probe/?suite=1.7).
+This page describes how Pi LLM Eval runs and scores models for **suite 1.8.0 under protocol 4**, the suite the README and the site show. The [README](../README.md) has the quick start and results; [ANALYSIS.md](ANALYSIS.md) shows how models actually fail; [SUITE_1_8_DESIGN.md](SUITE_1_8_DESIGN.md) explains how every case was designed and calibrated; [OFFICIAL_RUNS.md](OFFICIAL_RUNS.md) has the exact commands behind the published runs; and [CHANGELOG.md](../CHANGELOG.md) has the version history. Suite 1.7 (protocol 3: three passes, 65 cases) can still be run with `--suite 1.7`; its protocol is in OFFICIAL_RUNS.md, and its results stay on [the results site](https://monaj07.github.io/pi-llm-eval/?suite=1.7).
 
 ## The suite
 

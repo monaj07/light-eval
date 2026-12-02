@@ -395,7 +395,7 @@ class Telemetry:
                 # so continue and record the miss for the manifest.
                 self.gate_timeouts.append({"cpu_c": temp, "band_c": [low, high], "throttled_bits": flags,
                                            "waited_s": wait})
-                print(f"pebble-probe: warning: temperature gate timed out at {temp:.1f}°C "
+                print(f"pi-llm-eval: warning: temperature gate timed out at {temp:.1f}°C "
                       f"(band {low:.1f}-{high:.1f}°C, flags {flags:#x}); continuing", file=sys.stderr, flush=True)
                 return row
             time.sleep(min(2, max(0, deadline - time.monotonic())))

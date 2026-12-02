@@ -320,7 +320,7 @@ Add 15% for the repeatability sample and the cooling between models: about **44 
 - **Separate modules:** the cases live in `suite_1_8.py` and its track modules (images in `fixtures/v1_8/`), not in `cases.py`, so suite 1.7 and its published results stay untouched and reproducible with `--suite 1.7`; suite 1.7 manifests don't hash suite 1.8's images.
 - `suite_1_8*.py` and `code_runner.py`: the new and reworked cases, the `hard` tier, the RAG passages, the instruction checkers, the code runner and its tests, and the injection flag. `suite_1_8.VERSION = "1.8.0"`.
 - `fixtures/make_fixtures.py`: the new realistic images; the shape images retire with suite 1.7.
-- `pebble_probe.py`: protocol 4 (`--passes 1` default, the repeatability sample), larger tool catalogues in the agent loop.
+- `pi_llm_eval.py`: protocol 4 (`--passes 1` default, the repeatability sample), larger tool catalogues in the agent loop.
 - `tools/publish.py` and `tools/build_site.py`: three tiers, eight tracks, the injection metric, Wilson intervals, the repeatability rate.
 - README and site: the heatmap gains three columns and a tier split; the leaderboard shows intervals instead of pass ranges; a note explains the suite change.
 - **Suite 1.7 archive:** its results stay in `docs/results/`, and the site keeps a "Suite 1.7" view of them after the switch, labelled as the previous suite. The README shows only the current suite, as `build` does now.

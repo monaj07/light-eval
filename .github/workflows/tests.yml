@@ -22,7 +22,7 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - name: Unit tests (mock Ollama server, no models needed)
         env:
-          PEBBLE_PROBE_REQUIRE_JAIL: "1"
+          PI_LLM_EVAL_REQUIRE_JAIL: "1"
         run: python3 -m unittest discover -s tests -v
       - name: README results are up to date with docs/results
         run: |

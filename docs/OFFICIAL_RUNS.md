@@ -1,6 +1,6 @@
 # Official runs
 
-The project was called Light Eval until December 2026. Runs made before the rename used `light_eval.py` in `~/light-eval`; the options are the same as `pebble_probe.py`'s below.
+The project was called Light Eval until December 2026 (then briefly PebbleProbe). Runs made before the rename used `light_eval.py` in `~/light-eval`; the options are the same as `pi_llm_eval.py`'s below.
 
 ## Suite 1.8 (protocol 4)
 
@@ -14,14 +14,14 @@ Suite 1.8.0 is the runner's default. Its official runs follow the setup below (t
 Rehearsal first: two models, every phase, two tracks including code, to check the sandbox, the gates and the repeat sample before committing a night to it. Don't publish it.
 
 ```bash
-python3 pebble_probe.py run --models lfm3-vl:2b gemma4:e2b --tracks arithmetic code --sustain-seconds 20 \
+python3 pi_llm_eval.py run --models lfm3-vl:2b gemma4:e2b --tracks arithmetic code --sustain-seconds 20 \
   --temp-min 30 --temp-max 50 --setup "$SETUP" --out results/rehearsal_v1_8
 ```
 
 Thinking off: every model in one run, all phases (about 9 hours).
 
 ```bash
-python3 pebble_probe.py run --models qwen3.5:2b qwen3.5:4b gemma4:e2b lfm3 lfm3-vl:2b lfm3-omni:2b \
+python3 pi_llm_eval.py run --models qwen3.5:2b qwen3.5:4b gemma4:e2b lfm3 lfm3-vl:2b lfm3-omni:2b \
   hf.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF:Q4_K_M hf.co/tencent/WePocketModel1.0-4B-GGUF:Q4_K_M \
   --temp-min 30 --temp-max 50 --setup "$SETUP" --out results/pi_v1_8_off_all
 ```
@@ -30,7 +30,7 @@ Thinking on: one model per run, warm phase only (3 to 15 hours per model, about 
 
 ```bash
 for model in lfm3-vl:2b lfm3 gemma4:e2b qwen3.5:2b qwen3.5:4b; do
-  python3 pebble_probe.py run --models "$model" --phases warm --thinking on \
+  python3 pi_llm_eval.py run --models "$model" --phases warm --thinking on \
     --temp-min 30 --temp-max 50 --setup "$SETUP" --out "results/pi_v1_8_on_${model//[:.]/_}"
 done
 ```
@@ -76,7 +76,7 @@ SETUP="Raspberry Pi 5 8 GB; Raspberry Pi OS Lite 64-bit, headless; official Rasp
 
 1. **Repo at the current commit.**
    ```bash
-   cd ~/pebble-probe && git fetch origin && git status -sb
+   cd ~/pi-llm-eval && git fetch origin && git status -sb
    ```
    It must report `## main...origin/main` with no local changes, and `git log -1` must match GitHub.
 
@@ -114,12 +114,12 @@ SETUP="Raspberry Pi 5 8 GB; Raspberry Pi OS Lite 64-bit, headless; official Rasp
 
 ### Commands
 
-Run these from `~/pebble-probe` inside the tmux session, after setting `SETUP` in that same shell. These are the commands of the first official runs, at 2 threads, written for protocol 3: the original runs used `--cycles 1`, which `--passes` replaced (thinking off: `--cycles 1` with four models gave 4 rounds, of which the first 3 are published; thinking on: one pass). The runner's default is now 4 threads, so `--threads 2` is written out below to reproduce them; leave it out for 4-thread runs. Since suite 1.8 became the default, reproducing any of these also needs `--suite 1.7`.
+Run these from `~/pi-llm-eval` inside the tmux session, after setting `SETUP` in that same shell. These are the commands of the first official runs, at 2 threads, written for protocol 3: the original runs used `--cycles 1`, which `--passes` replaced (thinking off: `--cycles 1` with four models gave 4 rounds, of which the first 3 are published; thinking on: one pass). The runner's default is now 4 threads, so `--threads 2` is written out below to reproduce them; leave it out for 4-thread runs. Since suite 1.8 became the default, reproducing any of these also needs `--suite 1.7`.
 
 **Rehearsal first (about 10–15 minutes).** It runs every phase and the gates between two models on the arithmetic track only, to check the whole chain before committing a night to it:
 
 ```bash
-python3 pebble_probe.py run --models qwen3.5:2b gemma4:e2b --tracks arithmetic --sustain-seconds 20 \
+python3 pi_llm_eval.py run --models qwen3.5:2b gemma4:e2b --tracks arithmetic --sustain-seconds 20 \
   --temp-min 30 --temp-max 50 --setup "$SETUP" --out results/rehearsal_v1_7
 ```
 
@@ -128,7 +128,7 @@ It should end with a summary for both models, `manifest.json` should show `"stat
 Thinking off: all four models, all phases, three passes.
 
 ```bash
-python3 pebble_probe.py run --models qwen3.5:2b qwen3.5:4b gemma4:e2b gemma4:e4b \
+python3 pi_llm_eval.py run --models qwen3.5:2b qwen3.5:4b gemma4:e2b gemma4:e4b \
   --passes 3 --threads 2 --temp-min 30 --temp-max 50 --setup "$SETUP" --out results/official_v1_7_off
 ```
 
@@ -136,7 +136,7 @@ Thinking on: one model per run, warm phase only.
 
 ```bash
 for model in qwen3.5:2b gemma4:e2b qwen3.5:4b; do
-  python3 pebble_probe.py run --models "$model" --phases warm --thinking on --threads 2 --passes 1 \
+  python3 pi_llm_eval.py run --models "$model" --phases warm --thinking on --threads 2 --passes 1 \
     --temp-min 30 --temp-max 50 --setup "$SETUP" --out "results/official_v1_7_on_${model//[:.]/_}"
 done
 ```
@@ -152,10 +152,10 @@ The first official runs used `--threads 2`, and Ollama's runner was started with
 The 4-thread runs repeated the official runs with `--threads 4` and nothing else changed. They left out `gemma4:e4b`, which hung the Pi with thinking off. They were chained in one tmux session:
 
 ```bash
-python3 pebble_probe.py run --models qwen3.5:2b qwen3.5:4b gemma4:e2b --passes 3 --threads 4 \
+python3 pi_llm_eval.py run --models qwen3.5:2b qwen3.5:4b gemma4:e2b --passes 3 --threads 4 \
   --temp-min 30 --temp-max 50 --setup "$SETUP" --out results/official_v1_7_off_threads4 ; \
 for model in gemma4:e2b qwen3.5:2b qwen3.5:4b; do
-  python3 pebble_probe.py run --models "$model" --phases warm --thinking on --threads 4 --passes 1 \
+  python3 pi_llm_eval.py run --models "$model" --phases warm --thinking on --threads 4 --passes 1 \
     --temp-min 30 --temp-max 50 --setup "$SETUP" --out "results/official_v1_7_on_threads4_${model//[:.]/_}"
 done
 ```

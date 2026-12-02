@@ -1,21 +1,21 @@
-# PebbleProbe
+# Pi LLM Eval
 
-**Which local LLM should you run on a Raspberry Pi 5 with 8 GB?** PebbleProbe answers that with a fixed, versioned set of tasks, run on the device itself. Every answer is checked deterministically, with no LLM judge, while the runner records speed, memory and temperature.
+**Which local LLM should you run on a Raspberry Pi 5 with 8 GB?** Pi LLM Eval answers that with a fixed, versioned set of tasks, run on the device itself. Every answer is checked deterministically, with no LLM judge, while the runner records speed, memory and temperature.
 
-> ### 📊 [Explore the results on the website →](https://monaj07.github.io/pebble-probe/)
-> Sort the [leaderboard](https://monaj07.github.io/pebble-probe/#/leaderboard), compare models [track by track](https://monaj07.github.io/pebble-probe/#/tracks) or [side by side](https://monaj07.github.io/pebble-probe/#/compare), and open [any case](https://monaj07.github.io/pebble-probe/#/cases) to see its prompt, the expected answer and how every model did. Every result is also a [Hugging Face dataset](https://huggingface.co/datasets/monaj07/pebble-probe-pi5).
+> ### 📊 [Explore the results on the website →](https://monaj07.github.io/pi-llm-eval/)
+> Sort the [leaderboard](https://monaj07.github.io/pi-llm-eval/#/leaderboard), compare models [track by track](https://monaj07.github.io/pi-llm-eval/#/tracks) or [side by side](https://monaj07.github.io/pi-llm-eval/#/compare), and open [any case](https://monaj07.github.io/pi-llm-eval/#/cases) to see its prompt, the expected answer and how every model did. Every result is also a [Hugging Face dataset](https://huggingface.co/datasets/monaj07/pi-llm-eval).
 
-[![Tests](https://github.com/monaj07/pebble-probe/actions/workflows/tests.yml/badge.svg)](https://github.com/monaj07/pebble-probe/actions/workflows/tests.yml)
+[![Tests](https://github.com/monaj07/pi-llm-eval/actions/workflows/tests.yml/badge.svg)](https://github.com/monaj07/pi-llm-eval/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 ![Suite 1.8.0](https://img.shields.io/badge/suite-1.8.0-informational.svg)
 ![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24735050.svg)](https://doi.org/10.5281/zenodo.24735050)
-[![Hugging Face dataset](https://img.shields.io/badge/%F0%9F%A4%97%20dataset-pebble--probe--pi5-yellow.svg)](https://huggingface.co/datasets/monaj07/pebble-probe-pi5)
+[![Hugging Face dataset](https://img.shields.io/badge/%F0%9F%A4%97%20dataset-pi--llm--eval-yellow.svg)](https://huggingface.co/datasets/monaj07/pi-llm-eval)
 
-**[Interactive results](https://monaj07.github.io/pebble-probe/)** · **[Results](#results)** · **[Failure analysis](docs/ANALYSIS.md)** · **[What it measures](#what-it-measures)** · **[Quick start](#quick-start)** · **[Methodology](docs/METHODOLOGY.md)** · **[Changelog](CHANGELOG.md)**
+**[Interactive results](https://monaj07.github.io/pi-llm-eval/)** · **[Results](#results)** · **[Failure analysis](docs/ANALYSIS.md)** · **[What it measures](#what-it-measures)** · **[Quick start](#quick-start)** · **[Methodology](docs/METHODOLOGY.md)** · **[Changelog](CHANGELOG.md)**
 
-## Why PebbleProbe
+## Why Pi LLM Eval
 
 - 🎯 **No LLM judge.** Answers are typed JSON values compared exactly, free text is checked rule by rule, and code runs against hidden tests in a sandbox. Tool use is judged by the calls made and the final state of a simulated world.
 - 🧱 **160 cases across 8 tracks** (suite 1.8): arithmetic, structured output, agents, vision, long context, RAG, instruction following and code, each with control, challenge and hard tiers. Every case outside the agent track was solved blind by a reviewer who saw only the prompts and images (agent cases need the tool simulator in the source).
@@ -34,7 +34,7 @@
 - **For `qwen3.5:2b`, pull `qwen3.5:2b-q4_K_M` for text.** It matches the default Q8_0 build with thinking off (34%), scores higher with thinking on (43% against 34%) and needs 1 GB less, but reads images about 5 times slower.
 - **Every model fits in 8 GB**, and with the official Active Cooler the CPU peaks at 79 °C, without throttling.
 
-Suite 1.8 is much harder than suite 1.7, whose results stay on [the results site](https://monaj07.github.io/pebble-probe/?suite=1.7).
+Suite 1.8 is much harder than suite 1.7, whose results stay on [the results site](https://monaj07.github.io/pi-llm-eval/?suite=1.7).
 
 <!-- results:start -->
 <!-- Generated: edit tools/publish.py and run `python3 tools/publish.py build`, not this section. -->
@@ -252,9 +252,9 @@ launchctl setenv LLAMA_ARG_CACHE_RAM 0
 **2. Run the benchmark.** Make sure no model is loaded first: `ollama ps` should list nothing.
 
 ```bash
-git clone https://github.com/monaj07/pebble-probe && cd pebble-probe
-python3 pebble_probe.py run --models qwen3.5:2b --phases warm --out results/my-first-run
-python3 pebble_probe.py run --models qwen3.5:2b --phases warm --thinking on --out results/my-thinking-run
+git clone https://github.com/monaj07/pi-llm-eval && cd pi-llm-eval
+python3 pi_llm_eval.py run --models qwen3.5:2b --phases warm --out results/my-first-run
+python3 pi_llm_eval.py run --models qwen3.5:2b --phases warm --thinking on --out results/my-thinking-run
 ```
 
 The runner uses suite 1.8 and 4 CPU threads by default (`--suite`, `--threads`), all of a Pi 5's cores. Its code track runs model code only inside an OS sandbox: on Linux, install it with `sudo apt install bubblewrap` (macOS has one built in). The results include a 2-vs-4-thread comparison: 4 threads help the Gemma models but slow down the Qwen models' generation. On a Mac, add `--no-thermal-gate`. A Mac is handy for developing and checking cases quickly, but published results come from the Pi. For results you intend to publish, follow [docs/OFFICIAL_RUNS.md](docs/OFFICIAL_RUNS.md). It covers the schedule, the preflight checks, and `--setup "…"`, which records your cooling, power supply and storage in the manifest.
@@ -262,7 +262,7 @@ The runner uses suite 1.8 and 4 CPU threads by default (`--suite`, `--threads`),
 **3. Read the results.**
 
 ```bash
-python3 pebble_probe.py report results/my-first-run
+python3 pi_llm_eval.py report results/my-first-run
 ```
 
 Each run folder holds:
@@ -305,12 +305,12 @@ Any change to cases, scoring or the run protocol bumps `VERSION` in `cases.py` a
 
 ## Citation
 
-If you use PebbleProbe, please cite it through the **Cite this repository** button on GitHub, which reads [CITATION.cff](CITATION.cff). It is archived on Zenodo as [10.5281/zenodo.24735050](https://doi.org/10.5281/zenodo.24735050), a DOI that always resolves to the latest release.
+If you use Pi LLM Eval, please cite it through the **Cite this repository** button on GitHub, which reads [CITATION.cff](CITATION.cff). It is archived on Zenodo as [10.5281/zenodo.24735050](https://doi.org/10.5281/zenodo.24735050), a DOI that always resolves to the latest release.
 
 ## License
 
 [MIT](LICENSE)
 
-## Note
+## Former names
 
-*Formerly Light Eval: renamed in December 2026 to avoid confusion with Hugging Face's unrelated [`lighteval`](https://github.com/huggingface/lighteval). The cases, scoring and published results are unchanged.*
+This project was called Light Eval until December 2026, then briefly PebbleProbe. It was renamed to avoid confusion with Hugging Face's unrelated [`lighteval`](https://github.com/huggingface/lighteval) and to say what it does. The cases, scoring and published results are unchanged, and the old repository and site addresses forward here.

@@ -1,8 +1,8 @@
 # Failure analysis (suite 1.7)
 
-> This analysis is of suite 1.7, the previous suite; the README now shows suite 1.8, whose cases are different and harder. Its results stay on [the results site](https://monaj07.github.io/pebble-probe/?suite=1.7). The suite 1.8 analysis is in [ANALYSIS.md](ANALYSIS.md).
+> This analysis is of suite 1.7, the previous suite; the README now shows suite 1.8, whose cases are different and harder. Its results stay on [the results site](https://monaj07.github.io/pi-llm-eval/?suite=1.7). The suite 1.8 analysis is in [ANALYSIS.md](ANALYSIS.md).
 
-This page walks through representative failures from each track. It shows what the models actually answered, and what that says about both the models and how PebbleProbe scores them.
+This page walks through representative failures from each track. It shows what the models actually answered, and what that says about both the models and how Pi LLM Eval scores them.
 
 All examples come from the official Raspberry Pi 5 run with thinking off (suite 1.7.0, [`docs/results/pi5-off-official`](results/pi5-off-official)), round 1 of 3. The [README](../README.md#results) has the overall scores and [METHODOLOGY.md](METHODOLOGY.md) has the full scoring rules. To see any case for yourself:
 

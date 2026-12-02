@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PebbleProbe Results</title>
+  <title>Pi LLM Eval Results</title>
   <meta name="description" content="Which local LLM should you run on a Raspberry Pi 5 with 8 GB? Deterministic tests of accuracy, speed, memory and temperature, run on the device.">
-  <link rel="canonical" href="https://monaj07.github.io/pebble-probe/">
+  <link rel="canonical" href="https://monaj07.github.io/pi-llm-eval/">
   <!-- Google Search Console ownership check for this site; keep it, or Search Console stops reporting. -->
   <meta name="google-site-verification" content="Ifz5dUcHra503Aexf-nyuvhOnK1Q-3ew6BkuDpOH7Xs">
   <!-- Link previews: the image is drawn by tools/social_preview.py. -->
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="PebbleProbe">
-  <meta property="og:title" content="PebbleProbe: which local LLM should you run on a Raspberry Pi 5?">
+  <meta property="og:site_name" content="Pi LLM Eval">
+  <meta property="og:title" content="Pi LLM Eval: which local LLM should you run on a Raspberry Pi 5?">
   <meta property="og:description" content="Local LLMs benchmarked on an 8 GB Raspberry Pi 5: exact task scores with no LLM judge, plus speed, memory and temperature, with thinking off and on.">
-  <meta property="og:url" content="https://monaj07.github.io/pebble-probe/">
-  <meta property="og:image" content="https://monaj07.github.io/pebble-probe/social-preview.png">
+  <meta property="og:url" content="https://monaj07.github.io/pi-llm-eval/">
+  <meta property="og:image" content="https://monaj07.github.io/pi-llm-eval/social-preview.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
   <meta name="twitter:card" content="summary_large_image">
@@ -26,7 +26,7 @@
   <a class="skip" href="#app">Skip to results</a>
   <header class="top">
     <div class="top-inner">
-      <a class="brand" href="#/" aria-label="PebbleProbe, overview">
+      <a class="brand" href="#/" aria-label="Pi LLM Eval, overview">
         <span class="brand-mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
   <g stroke="#0b4fbf" stroke-width="3.3" stroke-linecap="round">
     <path d="M22 4v7M32 4v7M42 4v7M22 53v7M32 53v7M42 53v7M2.5 22.5h5.5M2.5 32h5.5M2.5 41.5h5.5M56 22.5h5.5M56 32h5.5M56 41.5h5.5"/>
@@ -43,12 +43,12 @@
   <rect x="29" y="38.5" width="6" height="9" rx=".9" fill="#0b6be4"/>
   <rect x="37.5" y="34.5" width="6" height="13" rx=".9" fill="#fe7117"/>
 </svg></span>
-        <span class="brand-text"><strong>Pebble<span class="brand-accent">Probe</span></strong><small>Evaluate local LLMs on Raspberry Pi</small></span>
+        <span class="brand-text"><strong>Pi LLM <span class="brand-accent">Eval</span></strong><small>Evaluate local LLMs on Raspberry Pi</small></span>
       </a>
       <div class="top-actions">
-        <a class="gh" href="https://github.com/monaj07/pebble-probe" aria-label="Source on GitHub: monaj07/pebble-probe">
+        <a class="gh" href="https://github.com/monaj07/pi-llm-eval" aria-label="Source on GitHub: monaj07/pi-llm-eval">
           <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-          <span class="gh-long">monaj07/pebble-probe</span><span class="gh-short">GitHub</span>
+          <span class="gh-long">monaj07/pi-llm-eval</span><span class="gh-short">GitHub</span>
         </a>
         <button class="theme" id="theme" type="button" aria-label="Switch light or dark theme">◐</button>
       </div>
@@ -71,7 +71,7 @@
 
   <footer class="foot">
     <span id="foot-facts"></span>
-    <span><a href="models/">Every model, one page each</a> · <a href="https://huggingface.co/datasets/monaj07/pebble-probe-pi5">Dataset on Hugging Face</a> · <a href="https://github.com/monaj07/pebble-probe">Source and raw results on GitHub</a></span>
+    <span><a href="models/">Every model, one page each</a> · <a href="https://huggingface.co/datasets/monaj07/pi-llm-eval">Dataset on Hugging Face</a> · <a href="https://github.com/monaj07/pi-llm-eval">Source and raw results on GitHub</a></span>
   </footer>
 
   <!-- Hand-written text. The numbers on every page come from site/data/, generated from docs/results/. -->
@@ -145,7 +145,7 @@
   <template id="about-text">
     <h1>About these results</h1>
     <h2>What is measured</h2>
-    <p>PebbleProbe asks each model 160 questions in eight tracks of 20 cases. Each track has three tiers: easy
+    <p>Pi LLM Eval asks each model 160 questions in eight tracks of 20 cases. Each track has three tiers: easy
       <em>control</em> cases, <em>challenges</em>, and <em>hard</em> cases meant to stretch the best models:</p>
     <ul>
       <li><strong>Arithmetic</strong>: everyday word problems with a single numeric answer.</li>
@@ -195,11 +195,11 @@
       run to run (the repeated sample on each model's page shows how much).</p>
     <p class="note">Model logos belong to their makers and are shown only to identify the models. Visits are counted with GoatCounter, without cookies or any personal data.</p>
     <h2>More</h2>
-    <p><a href="https://github.com/monaj07/pebble-probe/blob/main/docs/METHODOLOGY.md">Methodology</a> ·
-      <a href="https://github.com/monaj07/pebble-probe/blob/main/docs/SUITE_1_8_DESIGN.md">How suite 1.8 was designed</a> ·
-      <a href="https://github.com/monaj07/pebble-probe/blob/main/docs/OFFICIAL_RUNS.md">How the official runs were made</a> ·
-      <a href="https://huggingface.co/datasets/monaj07/pebble-probe-pi5">Every result as a Hugging Face dataset</a> ·
-      <a href="https://github.com/monaj07/pebble-probe#quick-start">Run it yourself</a></p>
+    <p><a href="https://github.com/monaj07/pi-llm-eval/blob/main/docs/METHODOLOGY.md">Methodology</a> ·
+      <a href="https://github.com/monaj07/pi-llm-eval/blob/main/docs/SUITE_1_8_DESIGN.md">How suite 1.8 was designed</a> ·
+      <a href="https://github.com/monaj07/pi-llm-eval/blob/main/docs/OFFICIAL_RUNS.md">How the official runs were made</a> ·
+      <a href="https://huggingface.co/datasets/monaj07/pi-llm-eval">Every result as a Hugging Face dataset</a> ·
+      <a href="https://github.com/monaj07/pi-llm-eval#quick-start">Run it yourself</a></p>
   </template>
 
   <!-- Suite 1.7, the previous suite: shown with its own results (the archive view, or the main view
@@ -229,10 +229,10 @@
       its range across passes.</p>
     <p class="note">Model logos belong to their makers and are shown only to identify the models. Visits are counted with GoatCounter, without cookies or any personal data.</p>
     <h2>More</h2>
-    <p><a href="https://github.com/monaj07/pebble-probe/blob/main/docs/METHODOLOGY.md">Methodology</a> ·
-      <a href="https://github.com/monaj07/pebble-probe/blob/main/docs/ANALYSIS.md">Failure analysis</a> ·
-      <a href="https://github.com/monaj07/pebble-probe/blob/main/docs/OFFICIAL_RUNS.md">How the official runs were made</a> ·
-      <a href="https://github.com/monaj07/pebble-probe#quick-start">Run it yourself</a></p>
+    <p><a href="https://github.com/monaj07/pi-llm-eval/blob/main/docs/METHODOLOGY.md">Methodology</a> ·
+      <a href="https://github.com/monaj07/pi-llm-eval/blob/main/docs/ANALYSIS.md">Failure analysis</a> ·
+      <a href="https://github.com/monaj07/pi-llm-eval/blob/main/docs/OFFICIAL_RUNS.md">How the official runs were made</a> ·
+      <a href="https://github.com/monaj07/pi-llm-eval#quick-start">Run it yourself</a></p>
   </template>
 
   <!-- Visit counts (GoatCounter: no cookies, no personal data). Automatic counting is off; app.js counts each page and tab. -->

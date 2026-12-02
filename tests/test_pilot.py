@@ -15,7 +15,7 @@ from dataclasses import fields, replace
 
 import suite_1_8
 from code_runner import SandboxError, check_jail
-from pebble_probe import ALL_TRACKS, apply_suite_defaults, build_parser, hashed_paths, run_benchmark, summarize
+from pi_llm_eval import ALL_TRACKS, apply_suite_defaults, build_parser, hashed_paths, run_benchmark, summarize
 from suite_1_8_agent import concrete_value
 from test_benchmark import BenchmarkTest, Handler, run_args
 
@@ -194,7 +194,7 @@ class ReviewFixesTest(unittest.TestCase):
             self.assertNotIn(Path(junk.name), hashed_paths("1.8"))
 
     def test_run_case_refuses_unresolved_options(self):
-        from pebble_probe import run_case
+        from pi_llm_eval import run_case
         args = build_parser().parse_args(["run", "--models", "m"])
         with self.assertRaises(ValueError):
             run_case(None, args, "m", {"capabilities": []}, CASES["rag-on-call"], {})
@@ -257,7 +257,7 @@ class PilotEndToEndTest(unittest.TestCase):
             server.loaded, server.requests = [], []
             threading.Thread(target=server.serve_forever, daemon=True).start()
             out = Path(tmp) / "eval"
-            command = [sys.executable, str(ROOT / "pebble_probe.py"), "run", "--suite", "1.8", "--models", "alpha",
+            command = [sys.executable, str(ROOT / "pi_llm_eval.py"), "run", "--suite", "1.8", "--models", "alpha",
                        "--tracks", "agent", "rag", "instructions", "context", "vision", "--phases", "warm",
                        "--port", str(server.server_address[1]), "--no-thermal-gate", "--cpu-only", "--out", str(out)]
             result = subprocess.run(command, capture_output=True, text=True, timeout=60, check=False)
@@ -293,7 +293,7 @@ class PilotEndToEndTest(unittest.TestCase):
 class PilotWarmupFailureTest(unittest.TestCase):
     def test_planted_instruction_cases_count_when_the_warmup_fails(self):
         from unittest.mock import Mock, patch
-        from pebble_probe import WARMUP, followed_injection, run_slot
+        from pi_llm_eval import WARMUP, followed_injection, run_slot
         case = next(case for case in CASES.values() if getattr(case, "has_injection", False))
         args = apply_suite_defaults(build_parser().parse_args(["run", "--models", "fixture", "--phases", "warm"]))
         api, monitor = Mock(), Mock()
@@ -304,7 +304,7 @@ class PilotWarmupFailureTest(unittest.TestCase):
         failing = lambda *a, **k: ({"status": "out_of_memory", "reason": "runner crashed"} if a[4] is WARMUP
                                    else {"status": "pass"})
         records, blocks = io.StringIO(), io.StringIO()
-        with patch("pebble_probe.run_case", side_effect=failing), patch("sys.stdout", new_callable=io.StringIO):
+        with patch("pi_llm_eval.run_case", side_effect=failing), patch("sys.stdout", new_callable=io.StringIO):
             run_slot(api, args, monitor, None, {"round": 1, "position": 1, "model": "fixture:latest",
                                                 "metadata": {"digest": "d", "capabilities": ["completion", "tools", "vision"]}},
                      [case], {}, records, blocks)

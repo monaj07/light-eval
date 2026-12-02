@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from pebble_probe import (CURRENT_SUITE, INFRASTRUCTURE_STATUSES, SUITE_PROTOCOLS, SUITES, apply_budget_defaults,  # noqa: E402
+from pi_llm_eval import (CURRENT_SUITE, INFRASTRUCTURE_STATUSES, SUITE_PROTOCOLS, SUITES, apply_budget_defaults,  # noqa: E402
                         build_parser, followed_injection, hashed_paths, infrastructure_errors, read_rows, suite_module, suite_of,
                         summarize, temperature_summary, write_json)
 import charts  # noqa: E402  (tools/charts.py)
@@ -122,7 +122,7 @@ def tracks_of(suite):
 
 def case_files(suite):
     """The files that define a suite's cases and scoring, whose hashes a published run must match.
-    The runner's own code (pebble_probe.py, runtime.py) is covered by the protocol version instead."""
+    The runner's own code (pi_llm_eval.py, runtime.py) is covered by the protocol version instead."""
     if suite == "1.7":
         return [ROOT / "cases.py", *(path for path in hashed_paths("1.7") if path.suffix == ".png")]
     return [ROOT / "cases.py", ROOT / "code_runner.py", *sorted(ROOT.glob("suite_1_8*.py")),

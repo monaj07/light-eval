@@ -4,6 +4,11 @@ Each run records the suite version in `manifest.json`. Scores are comparable onl
 
 Since protocol 2, runs also record `protocol_version`: how runs are made, separately from the suite version, which covers cases and scoring. A protocol change can alter timings or how failures are classified without changing any case, so it no longer needs a new suite version, which would retire every published result.
 
+## Renamed to Pi LLM Eval (2026-12-03)
+
+- **The project is now Pi LLM Eval** (repo `pi-llm-eval`, site `monaj07.github.io/pi-llm-eval`, dataset `monaj07/pi-llm-eval`), a name that says what it does. The runner is now `pi_llm_eval.py` (was `pebble_probe.py`) and the CI variable `PI_LLM_EVAL_REQUIRE_JAIL` (was `PEBBLE_PROBE_REQUIRE_JAIL`). Old repo, site and dataset addresses forward to the new ones.
+- **No change to cases, scoring or the protocol**, as with the previous rename: suite 1.8.0 and protocol 4 stand and every published result stays.
+
 ## Renamed to PebbleProbe (2026-12-02)
 
 - **The project is now PebbleProbe** (repo `pebble-probe`, site `monaj07.github.io/pebble-probe`, dataset `monaj07/pebble-probe-pi5`), to avoid confusion with Hugging Face's unrelated `lighteval`. The runner is now `pebble_probe.py` (was `light_eval.py`) and the CI variable `PEBBLE_PROBE_REQUIRE_JAIL` (was `LIGHT_EVAL_REQUIRE_JAIL`).

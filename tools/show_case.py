@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
-from pebble_probe import CURRENT_SUITE, suite_module, suite_of  # noqa: E402
+from pi_llm_eval import CURRENT_SUITE, suite_module, suite_of  # noqa: E402
 from build_site import expected  # noqa: E402
 
 

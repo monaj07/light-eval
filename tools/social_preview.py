@@ -50,11 +50,11 @@ p {{ font-size: 26px; line-height: 1.35; color: #52514e; margin-bottom: 30px; }}
 .art svg {{ width: 470px; height: auto; display: block; }}
 </style></head><body>
 <div>
-  <div class="brand">{logo}<strong>Pebble<span>Probe</span></strong></div>
+  <div class="brand">{logo}<strong>Pi LLM <span>Eval</span></strong></div>
   <h1>Which local LLM should you run on a Raspberry&nbsp;Pi&nbsp;5?</h1>
   <p>Exact task scores, speed, memory and temperature, all measured on an 8 GB Pi.</p>
   <div class="pills"><b>No LLM judge</b><b>Thinking off and on</b><b>Open source</b></div>
-  <div class="url">monaj07.github.io/pebble-probe</div>
+  <div class="url">monaj07.github.io/pi-llm-eval</div>
 </div>
 <div class="art">{art}</div>
 </body></html>"""

@@ -1,4 +1,9 @@
-# Pi LLM Eval
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/wordmark-dark.svg">
+    <img src="docs/brand/wordmark-light.svg" alt="Pi LLM Eval" height="64">
+  </picture>
+</h1>
 
 **Which local LLM should you run on a Raspberry Pi 5 with 8 GB?** Pi LLM Eval answers that with a fixed, versioned set of tasks, run on the device itself. Every answer is checked deterministically, with no LLM judge, while the runner records speed, memory and temperature.
 

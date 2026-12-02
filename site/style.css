@@ -66,8 +66,10 @@ code { font-family: var(--mono); font-size: .9em; }
 .brand-mark { width: 44px; height: 44px; flex: none; }
 .brand-mark svg { width: 100%; height: 100%; display: block; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
-.brand-text strong { font-size: 1.32rem; letter-spacing: -.015em; }
-.brand-accent { color: var(--brand); }
+.wordmark { width: auto; height: 1.7rem; align-self: flex-start; }
+.wm-ink { fill: var(--ink); }
+.wm-llm { fill: var(--brand); }
+.wm-sep { fill: #e8701a; }
 .brand-text small { color: var(--ink2); font-size: .86rem; }
 .top-actions { display: flex; align-items: center; gap: 10px; }
 .gh { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 1px solid var(--line);
@@ -277,6 +279,7 @@ td.heat-td { padding: 3px; }
   .search { width: 100%; }
   .case-row summary { grid-template-columns: 1fr; gap: 6px; }
   .brand-text small { display: none; }
+  .wordmark { height: 1.3rem; }
   .gh { padding: 0 12px; }
   .gh-long { display: none; }
   .gh-short { display: inline; }

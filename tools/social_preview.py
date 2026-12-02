@@ -23,15 +23,16 @@ WIDTH, HEIGHT = 1280, 640
 
 
 def site_svgs():
-    """The header logo and the overview illustration, exactly as the site draws them."""
+    """The header logo, wordmark and overview illustration, exactly as the site draws them."""
     page = (ROOT / "site" / "index.html").read_text()
     logo = re.search(r'<span class="brand-mark">(<svg.*?</svg>)</span>', page, re.S).group(1)
+    wordmark = re.search(r'(<svg class="wordmark".*?</svg>)', page, re.S).group(1)
     art = re.search(r'(<svg class="art scene".*?</svg>)', page, re.S).group(1)
-    return logo, art
+    return logo, wordmark, art
 
 
 def page():
-    logo, art = site_svgs()
+    logo, wordmark, art = site_svgs()
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>
 * {{ box-sizing: border-box; margin: 0; }}
 html, body {{ width: {WIDTH}px; height: {HEIGHT}px; overflow: hidden; }}
@@ -40,8 +41,10 @@ body {{ background: #fcfcfb; color: #0b0b0b; font-family: system-ui, -apple-syst
   border-top: 14px solid #0b4fbf; }}
 .brand {{ display: flex; align-items: center; gap: 18px; margin-bottom: 34px; }}
 .brand svg {{ width: 76px; height: 76px; }}
-.brand strong {{ font-size: 46px; letter-spacing: -.015em; }}
-.brand span {{ color: #0b4fbf; }}
+.brand .wordmark {{ width: auto; height: 60px; }}
+.wm-ink {{ fill: #0b0b0b; }}
+.wm-llm {{ fill: #0b4fbf; }}
+.wm-sep {{ fill: #e8701a; }}
 h1 {{ font-size: 56px; line-height: 1.08; letter-spacing: -.02em; margin-bottom: 26px; text-wrap: balance; }}
 p {{ font-size: 26px; line-height: 1.35; color: #52514e; margin-bottom: 30px; }}
 .pills {{ display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; }}
@@ -50,7 +53,7 @@ p {{ font-size: 26px; line-height: 1.35; color: #52514e; margin-bottom: 30px; }}
 .art svg {{ width: 470px; height: auto; display: block; }}
 </style></head><body>
 <div>
-  <div class="brand">{logo}<strong>Pi LLM <span>Eval</span></strong></div>
+  <div class="brand">{logo}{wordmark}</div>
   <h1>Which local LLM should you run on a Raspberry&nbsp;Pi&nbsp;5?</h1>
   <p>Exact task scores, speed, memory and temperature, all measured on an 8 GB Pi.</p>
   <div class="pills"><b>No LLM judge</b><b>Thinking off and on</b><b>Open source</b></div>

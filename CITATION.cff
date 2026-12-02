@@ -1,16 +1,28 @@
 cff-version: 1.2.0
 message: "If you use Light Eval, please cite it as below."
 title: "Light Eval: benchmarking local LLMs on a Raspberry Pi 5 with 8 GB"
+type: software
+abstract: >-
+  Light Eval benchmarks local LLMs on a Raspberry Pi 5 with 8 GB. It runs a fixed,
+  versioned suite of 160 cases in eight tracks (arithmetic, structured output, agents,
+  vision, long context, RAG, instruction following and code) through Ollama on the device,
+  checks every answer deterministically with no LLM judge, and records time, tokens per
+  second, memory, swap, CPU temperature and throttling for every case. Python standard
+  library only.
 authors:
   - family-names: Najafi
     given-names: Mohammad
 repository-code: "https://github.com/monaj07/light-eval"
+url: "https://monaj07.github.io/light-eval/"
 license: MIT
 version: 1.8.0
-date-released: 2026-11-26
+date-released: 2026-12-02
 keywords:
   - llm
   - benchmark
   - raspberry-pi
   - ollama
   - edge-ai
+  - llm-evaluation
+  - local-llm
+  - small-language-models

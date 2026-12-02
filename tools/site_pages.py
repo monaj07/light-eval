@@ -45,6 +45,11 @@ def gigabytes(value, exact=True):
     return "—" if value is None else f"{value:.1f} GB{'' if exact else '≈'}"
 
 
+def limit(seconds):
+    """A case time limit as an adjective: 600 -> "10-minute"."""
+    return f"{seconds // 60:g}-minute" if seconds % 60 == 0 else f"{seconds:g}-second"
+
+
 def ordinal(n):
     return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
@@ -170,7 +175,7 @@ def model_card(e, data):
              ("Peak memory", gigabytes(e["peak_mem_gb"], e["mem_exact"])),
              ("Peak CPU", "—" if e.get("temp_peak") is None else f"{e['temp_peak']:.0f} °C"),
              ("Generation", "—" if e.get("decode_tok_s") is None else f"{e['decode_tok_s']:.1f} tok/s"),
-             ("10-minute timeouts", f"{e['timeouts']:g}")]
+             (f"{limit(e['timeout_s'])} timeouts" if e.get("timeout_s") else "Timeouts", f"{e['timeouts']:g}")]
     tags = "".join(f'<span class="tag warn">{esc(text)}</span>' for text in (e.get("flag"), e.get("threads_note")) if text)
     kv = "".join(f"<div><small>{esc(label)}</small><b>{esc(value)}</b></div>" for label, value in cells)
     return f"""      <div class="card pad">
@@ -203,6 +208,8 @@ def model_page(entries, data, meta, header):
     title = f"{name} on Raspberry Pi 5 (8 GB): accuracy, speed and memory · Light Eval"
     description = summary or f"{name} on a Raspberry Pi 5 with 8 GB: accuracy, speed, memory and temperature."
     capabilities = "".join(f'<span class="tag">{esc(c)}</span>' for c in e0["capabilities"])
+    limits = {e["timeout_s"] for e in entries if e.get("timeout_s")}
+    limit_text = f" Each case has a {limit(limits.pop())} limit." if len(limits) == 1 else ""
     body = f"""    <div class="model-head">{logo(e0["model"], meta, root)}<div><h1>{esc(name)} on a Raspberry&nbsp;Pi&nbsp;5 (8&nbsp;GB)</h1>
       <div class="note" style="margin:0">{esc(maker)}{f' · {esc(f["family"])} family' if f.get("family") else ''} · <code>ollama pull {esc(e0["model"])}</code>{f' · {esc(e0["quantization"])}' if e0.get("quantization") else ''} · digest <code>{esc(e0["digest"])}</code></div>
       <div style="margin-top:4px">{capabilities}</div></div></div>
@@ -217,7 +224,7 @@ def model_page(entries, data, meta, header):
     <section class="section prose"><h2>How it was measured</h2>
       <p>Light Eval runs {data["totals"]["cases"]} fixed cases in {len(data["tracks"])} tracks on the Pi itself, through Ollama, with {modes}.
         Every answer is checked deterministically, with no LLM judge: typed JSON values are compared exactly, free text is checked rule by rule,
-        code runs against hidden tests in a sandbox, and tool use is judged by the calls made and the final state. Each case has a 10-minute limit.
+        code runs against hidden tests in a sandbox, and tool use is judged by the calls made and the final state.{limit_text}
         Time per case is the median; memory is the peak used while the model was loaded.
         Compare results only within one thinking mode.</p>
       <p><a href="{REPO_URL}/blob/main/docs/METHODOLOGY.md">Methodology</a> · <a href="{REPO_URL}/blob/main/docs/ANALYSIS.md">Failure analysis</a> ·
@@ -258,7 +265,8 @@ def index_page(models, data, meta, header):
         "version": data["suite"], "dateModified": data["updated"],
         "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": SITE_URL + "data/site.json"}],
     }
-    extra = f'\n  <script type="application/ld+json">{json.dumps(dataset, ensure_ascii=False)}</script>'
+    # "<" escaped, so no string in the data can close the script element early.
+    extra = f'\n  <script type="application/ld+json">{json.dumps(dataset, ensure_ascii=False).replace("<", "\\u003c")}</script>'
     body = f"""    <h1>Every model tested on a Raspberry&nbsp;Pi&nbsp;5 (8&nbsp;GB)</h1>
     <p class="lede">{esc(description)} Accuracy is the share of the cases a model can attempt; a text-only model isn’t scored on vision.
       Compare results only within one thinking mode.</p>
@@ -271,8 +279,10 @@ def index_page(models, data, meta, header):
                 data=data, extra_head=extra)
 
 
-def sitemap(paths, updated):
-    urls = "".join(f"  <url><loc>{SITE_URL}{path}</loc><lastmod>{updated}</lastmod></url>\n" for path in paths)
+def sitemap(paths):
+    # No <lastmod>: the newest run's date would miss page changes made without a new run, and
+    # search engines ignore lastmod values that turn out to be inaccurate.
+    urls = "".join(f"  <url><loc>{SITE_URL}{path}</loc></url>\n" for path in paths)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n'
 
 
@@ -297,5 +307,5 @@ def write(source, site, data):
         (site / path / "index.html").write_text(text)
         paths.append(path)
     (out / "index.html").write_text(index_page(models, data, meta, header))
-    (site / "sitemap.xml").write_text(sitemap(paths, data["updated"]))
+    (site / "sitemap.xml").write_text(sitemap(paths))
     return paths

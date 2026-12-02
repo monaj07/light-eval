@@ -120,6 +120,7 @@ class StaticPagesTest(unittest.TestCase):
         self.assertEqual(locs, [site_pages.SITE_URL, site_pages.SITE_URL + "models/"]
                          + [f"{site_pages.SITE_URL}models/{slug}/" for slug in slugs])
         self.assertEqual(len(set(slugs)), len(self.models))
+        self.assertNotIn("<lastmod>", (self.tmp / "sitemap.xml").read_text(), "a run date would miss page changes")
         self.assertEqual({entry["model_slug"] for entry in self.data["entries"]},
                          {entries[0]["model_slug"] for entries in self.models}, "every model has a page")
         for slug in slugs:
@@ -148,6 +149,8 @@ class StaticPagesTest(unittest.TestCase):
                 with self.subTest(entry=entry["id"]):
                     accuracy = f"{int(entry['accuracy'] + 0.5)}%"
                     self.assertIn(f"<small>Accuracy</small><b>{accuracy}</b>", text)
+                    # The case time limit comes from the run, not a fixed 10 minutes.
+                    self.assertIn(f"<small>{site_pages.limit(entry['timeout_s'])} timeouts</small>", text)
                     if entry["primary"]:
                         place, of = site_pages.rank(entry, self.data["entries"])
                         self.assertIn(f"<small>Rank</small><b>{place} of {of}</b>", text)
@@ -155,18 +158,38 @@ class StaticPagesTest(unittest.TestCase):
 
     def test_rounding_and_ranks_match_the_site(self):
         self.assertEqual([site_pages.whole(v) for v in (42.5, 42.49, 68 / 160 * 100)], [43, 42, 43])
+        self.assertEqual([site_pages.limit(v) for v in (600, 900.0, 90)], ["10-minute", "15-minute", "90-second"])
         entries = [{"primary": True, "thinking": "off", "accuracy": a} for a in (43.1, 42.6, 40.0)]
         entries.append({"primary": True, "thinking": "on", "accuracy": 90.0})
         self.assertEqual([site_pages.rank(e, entries) for e in entries[:3]], [(1, 3), (1, 3), (3, 3)])
 
     def test_model_list_is_a_dataset_search_engines_can_read(self):
         text = self.page("models")
-        dataset = json.loads(re.search(r'<script type="application/ld\+json">(.+?)</script>', text).group(1))
+        script = re.search(r'<script type="application/ld\+json">(.+?)</script>', text).group(1)
+        self.assertNotIn("<", script, "escaped, so no string can close the script early")
+        dataset = json.loads(script)
         self.assertEqual(dataset["@type"], "Dataset")
         self.assertGreaterEqual(len(dataset["description"]), 50)
         for entries in self.models:
             self.assertIn(f'href="{site_pages.page_slug(entries[0]["model"])}/"', text)
 
+
+
+class DatasetExportTest(unittest.TestCase):
+    """The Hugging Face export (tools/export_dataset.py) holds the same results as the site."""
+
+    def test_case_rows_reproduce_each_accuracy(self):
+        import export_dataset
+        with tempfile.TemporaryDirectory() as tmp:
+            data = site_builder.build(Path(tmp) / "data", publish.shown_suite())
+        summary, results, cases = export_dataset.tables(data)
+        self.assertEqual(len(cases), len(dataset()))
+        for entry in summary:
+            with self.subTest(entry=f"{entry['name']} {entry['thinking']}"):
+                rows = [row for row in results if row["model"] == entry["model"] and row["thinking"] == entry["thinking"]
+                        and row["threads"] == entry["threads"]]
+                self.assertEqual(len(rows), entry["supported_cases"], "one scored attempt per case it can attempt")
+                self.assertAlmostEqual(100 * sum(row["passed"] for row in rows) / entry["supported_cases"], entry["accuracy"])
 
 
 class ArchiveTest(unittest.TestCase):

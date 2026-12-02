@@ -36,6 +36,9 @@ python3 tools/show_case.py docs/results/pi5-off-official json-24h-times
 # Build and preview the results site (GitHub Pages; docs/SITE.md). site/data/ is generated and gitignored
 python3 tools/build_site.py && python3 -m http.server -d site 8000
 
+# Export the published results as a Hugging Face dataset (build/hf-dataset/, gitignored); rerun and upload after publishing
+python3 tools/export_dataset.py --repo <user>/light-eval-pi5
+
 # Publish a run (copies it into docs/results/, which is committed) and rebuild the README results
 python3 tools/publish.py add results/<name> --name <device>-<off|on>-<model>   # protocol 1-2 multi-model runs: --rounds 1-3
 python3 tools/publish.py build

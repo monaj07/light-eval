@@ -17,7 +17,7 @@
 ## Why Light Eval
 
 - 🎯 **No LLM judge.** Answers are typed JSON values compared exactly, free text is checked rule by rule, and code runs against hidden tests in a sandbox. Tool use is judged by the calls made and the final state of a simulated world.
-- 🧱 **160 cases across 8 tracks** (suite 1.8): arithmetic, structured output, agents, vision, long context, RAG, instruction following and code, each with control, challenge and hard tiers. Every case was solved blind by a reviewer who saw only the prompts and images.
+- 🧱 **160 cases across 8 tracks** (suite 1.8): arithmetic, structured output, agents, vision, long context, RAG, instruction following and code, each with control, challenge and hard tiers. Every case outside the agent track was solved blind by a reviewer who saw only the prompts and images (agent cases need the tool simulator in the source).
 - 🌡️ **Hardware-aware.** For every case it records time, tokens per second, RAM, zram swap, CPU temperature and throttling flags.
 - 🧠 **Thinking off and on as separate runs**, each with its own token budget, and models compared only within one mode.
 - ⚖️ **Fair scheduling.** Every model starts from the same temperature, a fixed sample of cases is repeated to show how often outcomes change, and model digests and source hashes are recorded.
